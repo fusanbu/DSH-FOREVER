@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/images/banner.svg" alt="FOREVER · DSH 仿生记忆系统" width="100%" />
+  <img src="./docs/images/DSH-FOREVER.jpg" alt="FOREVER · DSH 仿生记忆系统" width="100%" />
 </p>
 
 <h1 align="center">FOREVER · dsh-forever</h1>
@@ -34,7 +34,7 @@
 | 只是被动问答工具，不聊就不动、记忆永远不会淡化 | **活体节律 + 梦境闭馆**：本地零成本作息判定、快慢双轴情绪、L3 三阶模糊与提案制整理闭环 |
 
 <br/>
-<p align="center"><img src="./docs/images/DSH-FOREVER.jpg" alt="" width="100%" /></p>
+<p align="center"><img src="./docs/images/banner.svg" alt="" width="100%" /></p>
 <h3 align="center">系统全景</h3>
 <br/>
 
