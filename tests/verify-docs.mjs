@@ -24,7 +24,11 @@ const ok = (name, cond, extra = '') => {
 
 const ROOT_URL = new URL('../', import.meta.url);
 const read = (p) => readFile(new URL(p, ROOT_URL), 'utf8');
-const readme = await read('./README.md');
+const moduleFiles = (await readdir(new URL('./docs/modules/', ROOT_URL)))
+  .filter((f) => f.endsWith('.md'))
+  .sort();
+const moduleTexts = await Promise.all(moduleFiles.map((f) => read(`./docs/modules/${f}`)));
+const readme = [await read('./README.md'), ...moduleTexts].join('\n\n');
 const vector = await read('./VECTOR.md');
 const client = await read('./client.js');
 const tools = await read('./lib/tools.js');

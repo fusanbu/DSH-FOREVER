@@ -1,202 +1,92 @@
-# FOREVER —— DSH 仿生记忆系统
+<p align="center">
+  <img src="./docs/images/banner.svg" alt="FOREVER · DSH 仿生记忆系统" width="100%" />
+</p>
 
-> **FOREVER**（包名 `dsh-forever`）是一套运行在 **DSH（DeepSeek Host）** 上的全功能仿生记忆与主动交互插件。它参考人类大脑记忆分区机制，将 AI 的长期人格、行为边界、索引路由、情景片段与知识档案拆解为 **L0–L4 五层结构**，并辅以**本地/混合检索引擎、昼夜节律心跳、双轴情绪模型、梦境闭馆整理与多通道主动外呼**，实现“不爆上下文、召回稳准、越用越像人”的长期陪伴体验。
+<h1 align="center">FOREVER · dsh-forever</h1>
 
----
+<p align="center">
+  <sub>运行在 DSH（DeepSeek Host）上的仿生记忆与主动交互系统 · 五层记忆 · 混合检索 · 心跳情绪 · 梦境整理 · QQ 多通道</sub>
+</p>
 
-## 目录导航
+<p align="center">
+  <strong>首页</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/05-white-matter.md">05 白质</a><br/>
+  <a href="./docs/modules/06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/10-health-deploy.md">10 免疫与部署</a>
+</p>
 
-| 模块 | 章节标题 | 核心覆盖范围 |
-| :--- | :--- | :--- |
-| **01** | [全局架构与跨层核心引擎](#01-全局架构与跨层核心引擎) | 五层架构全景、单一写者与原子写、动静上下文装配、混合检索与后台预取、10 工具按需门控与回合记忆栏 |
-| **02** | [心跳页：仿生节律、双轴情绪与主动开口](#02-心跳页仿生节律双轴情绪与主动开口) | 昼夜节律、本地零成本入睡判定、快慢双轴情绪模型、在场感知、潜台词机制与主动开口决策链 |
-| **03** | [基因页与首次向导：L0 人设底座与冷启动](#03-基因页与首次向导l0-人设底座与冷启动) | L0 常驻人格底座、冷启动角色卡一键拆解、同会话迭代重拆与失败诊断恢复 |
-| **04** | [反射页：L1 行为契约与写入纪律](#04-反射页l1-行为契约与写入纪律) | L1 行为契约准入规则、自动备份、注入预算保护与写入纪律约束 |
-| **05** | [白质页：L2 分类门牌与路由索引](#05-白质页l2-分类门牌与路由索引) | L2 「分类门牌」聚合机制、泛词过滤、撞词规避与触发词索引重建 |
-| **06** | [海马体页：L3 情景记忆与渐进模糊](#06-海马体页l3-情景记忆与渐进模糊) | 当下（`present`）与余温（`moment`）双区管理、三阶渐进模糊演化、原话追忆与引用钩子 |
-| **07** | [皮层页：L4 长期知识库与档案工坊](#07-皮层页l4-长期知识库与档案工坊) | L4 分桶文档规范、写前查重、`supersedes` 版本取代链、原地编辑/归档与记忆工坊 |
-| **08** | [梦境页：闭馆巡检与提案制草稿箱](#08-梦境页闭馆巡检与提案制草稿箱) | 闭馆做梦调度、海的梦（7 大检测器巡检）与人的梦（草稿箱接住）提案终审闭环 |
-| **09** | [她的抽屉：外部通道与 QQ 多模态](#09-她的抽屉外部通道与-qq-多模态) | 外部通道架构、NapCat / OneBot 11 无头部署、扫码登录与多模态按需看图策略 |
-| **10** | [免疫页、设置中心与部署指南](#10-免疫页设置中心与部署指南) | 免疫自检、检索账本、多模型路由、本地/远程向量服务部署、快速安装与隐私边界 |
+<br/>
+<p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
+<h3 align="center">为什么是 FOREVER</h3>
+<br/>
 
----
+| 传统记忆 / RAG 插件 | FOREVER 仿生记忆系统 |
+| :--- | :--- |
+| 记忆攒多后直接塞爆上下文，或按固定条数硬截断 | **L0–L4 五层分离**：长期皮层档案永不整篇常驻，只注入门牌、硬契约与 4 小时内「当下」 |
+| 单纯靠向量相似度匹配，专名/黑话容易被邻居词淹没 | **混合引擎 + 后台预取**：白质全量撞词 + BM25F + 同义词降权 + 向量 RRF（`k=60`）+ 三态空结果防幻觉 |
+| 只是被动问答工具，不聊就不动、记忆永远不会淡化 | **活体节律 + 梦境闭馆**：本地零成本作息判定、快慢双轴情绪、L3 三阶模糊与提案制整理闭环 |
 
-## 01. 全局架构与跨层核心引擎
-
-> 本节说明横跨所有页签的共用底层（`index.js`、`lib/model.js`、`lib/store.js`、`lib/prompt.js`、`lib/prefetch.js`、`lib/recall.js`、`lib/synonyms.js`、`lib/vector*.js`、`lib/tool-gate.js`、`lib/budget.js` 及回合栏 `ForeverTurnTail`）。
-
-### 核心效果
-
-- **长期记忆不爆上下文**：只有每轮必需的人格、硬契约、分类门牌与几小时内的「当下」进入常驻系统提示；L4 皮层档案即使攒到数百篇也**永不整篇注入**，只靠预取与检索按需拉出。
-- **命中稳准、拒绝对空编造**：用户消息进收件箱时在本地微秒级撞词预取并贴在上下文末尾（不破坏前缀 Prompt Cache）；模型主动查询走 **BM25F 全文 + 查询侧同义词 + 可选向量 RRF 融合**；无结果时显式区分「真没找到 / 额度已用完未执行 / 本会话已回放」，避免模型因看不出区别而产生幻觉。
-- **并发长跑不丢档、过程透明**：五层严格贯彻单一写者原则与同路径排队原子写，避免心跳轮询读到半截 JSON；对话下方「本回合记忆栏」实时显示本轮系统预取与模型实际读写行为。
-
-### 全景架构图
+<br/>
+<p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
+<h3 align="center">系统全景</h3>
+<br/>
 
 ```mermaid
 flowchart LR
-    subgraph Storage["五层存储与单一写者 ($DSH_HOME/memo)"]
-        L0["L0 基因 · AGENTS.md · 只读"]
-        L1["L1 反射 · semantic/USER.md · 契约与20份备份"]
-        L2["L2 白质 · index/triggers.json · 宿主自动聚合"]
-        L3["L3 海马体 · episodic/*.jsonl · 只追加 当下+余温"]
-        L4["L4 皮层 · cortex/*/*.md · 长期档案"]
-        L4 -.->|"聚合分类门牌与触发词"| L2
-    end
-
-    subgraph Engine["跨层检索引擎"]
-        PF["本地后台预取 · 撞词 + BM25F + L3语义"]
-        HS["主动混合检索 · BM25F + 同义词0.45 + 向量RRF"]
-        L2 --> PF
-        L4 --> PF
-        L3 --> PF
-        L2 --> HS
-        L4 --> HS
-        L3 --> HS
-    end
-
-    subgraph Prompt["上下文装配 · Prompt Cache 动静隔离"]
-        SEC["静态 Section 205~209 · 每5秒刷新"]
-        CTX["动态 Context 885~900 · 末尾按会话分槽"]
-    end
-
-    L0 --> SEC
-    L1 --> SEC
-    L2 --> SEC
-    L3 --> SEC
-    PF --> CTX
+    U["用户对话 / QQ 通道"] --> PF["后台预取与混合检索"]
+    L0["L0 基因 · L1 反射 · L2 门牌 · L3 当下"] --> SEC["常驻系统提示 Section"]
+    PF --> CTX["轮次动态上下文 Context"]
+    L4["L4 皮层档案 (永不常驻注入)"] -.->|"按需检索命中"| PF
+    BEAT["心跳节律与双轴情绪"] --> CTX
+    BEAT -.->|"独处决策主动开口"| U
+    DREAM["梦境巡检与草稿提案"] -->|"人工确认后落盘"| L4
 ```
 
-### 1.1 五层仿生存储、单一写者与原子并发写
+<p align="center">
+  <sub>详细存储布局、动静上下文装配表、混合检索与 10 工具门控机制见 <a href="./docs/modules/01-core-architecture.md">01 核心架构 →</a></sub>
+</p>
 
-插件包名虽然在 `2026-10-28` 从 `dsh-memo` 更名为 `dsh-forever`，但记忆数据根目录固定写死在 `$DSH_HOME/memo`（见 `lib/model.js` 的 `dataDirOf`），与代码仓库和包名变更完全解耦。每一层只允许唯一写者写入：
+<br/>
+<p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
+<h3 align="center">模块导览</h3>
+<br/>
 
-| 层级 | 名称 | 磁盘位置 | 注入方式 | 遗忘与衰减 | 单一写者 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **L0** | **基因** | `$DSH_HOME/AGENTS.md` | DSH 原生每轮全文注入 | 永不 | 仅用户本人（首次向导仅在空白时代写一次） |
-| **L1** | **反射（契约）** | `semantic/USER.md` | 每轮常驻，受 `contractBudget`（默认 `1200` 字）保护 | 永不 | `memo_contract` 或用户手动编辑（重写只留最近 20 份备份） |
-| **L2** | **白质（路由）** | `index/triggers.json` | 每轮仅注入「分类门牌 + 代表词」，受 `l2Budget`（默认 `1800` 字）保护 | 永不（随 L4 重建） | **仅宿主自动从 L4 frontmatter 聚合**，禁止人或模型手写 |
-| **L3** | **海马体（情景）** | `episodic/YYYY-MM-DD.jsonl` | 仅当下 `present`（4 小时内、最多 2 条）注入；余温 `moment` 不注入 | 三阶渐进模糊 | `memo_encode` / 命中再巩固（**只追加不改行**，读时按 `id` 折叠） |
-| **L4** | **皮层（档案）** | `cortex/<bucket>/*.md` | **永不常驻注入** | 永不 | `memo_consolidate` 或面板原地管理（frontmatter 统一走 JSON 序列化防转义翻倍） |
+> 本说明采用**按页翻阅结构**：点击下方任意模块即可进入对应页面，每页顶部导航栏与底部翻页条均可直接切页。
 
-为防止心跳 5 秒轮询、前端刷新与模型写盘撞车读到 0 字节半截文件导致状态归零，`lib/store.js` 的 `writeTextAtomic` 实现了双层并发保护：
-1. **同路径异步串行队列（`writeChains`）**：同一目标文件的写入在内存队列中严格依次执行，互不踩踏。
-2. **临时文件 + 指数退避原子替换（`renameOverwrite`）**：先写入同目录带进程号、时间戳与随机串的 `.tmp` 文件，再原子 `rename` 覆盖目标文件；遇到 Windows 句柄占用的 `EPERM` / `EBUSY` / `EACCES` 时自动按 `10ms / 25ms / 50ms` 退避重试。
-
-### 1.2 动静分离的上下文装配与预算记账
-
-在 `index.js` 与 `lib/prompt.js` 中，注入上下文按「是否会破坏模型前缀 Prompt Cache」拆成静态与动态两条通道，且全部注入块均显式声明 `interpolate: false`，防止记忆正文中的 `{{...}}` 或 `${...}` 触发宿主模板插值报错：
-
-| 注入位置 | Order | 块名 | 对应内容与实现机制 |
+| 模块 | 对应界面 | 核心说明范围 | 入口 |
 | :--- | :--- | :--- | :--- |
-| **静态 `section`**（每 5 秒刷新） | `205` | `memo-contract-layer` | L1 行为契约，按行解析分组，默认上限 `1200` 字符（含外层标题），超预算条数记入 `lastDrop.l1` |
-| 静态 `section` | `206` | `memo-routes` | L2 **分类门牌**（`renderRoutes`），默认上限 `1800` 字符、每类最多列 `4` 个代表词（`l2WordsPerDoc`），只报「有哪些类」而不列具体档案路径 |
-| 静态 `section` | `207` | `memo-person` | L3 当下 `present`（`renderPersonTrack`），默认上限 `900` 字符，只留 `4 小时` 内最多 `2 条`；时间标签每分钟从内存重算，且**注入不触发加固** |
-| 静态 `section` | `208` | `memo-contract` | 写入契约：界定 L3 两区、L4 准入边界与红线（不占超额预算，可开关） |
-| 静态 `section` | `209` | `memo-dream` | 仅在到达做梦周期且未关闭时非空，提示模型按需调用 `memo_dream` |
-| **动态 `context`**（末尾按会话分槽） | `885` | `memo-gate` | 临时按需工具刚挂载时提示一次，10 分钟后自动安静 |
-| 动态 `context` | `890` | `memo-self` | 心跳与双轴心情的舞台剧括弧潜台词（`frozenSelf` 按回合冻结快照，**常态 0 字符**） |
-| 动态 `context` | `895` | `memo-impulse` | 心跳主动开口那一轮的冲动上下文，按会话分槽 `pendingImpulses`，不作为用户消息污染历史 |
-| 动态 `context` | `900` | `memo-prefetch` | 本轮预取清单，按会话分槽 `prefetchSlots`（上限 50 会话），独处室轮次（`isPrivateScope`）自动屏蔽 |
+| **01** | 全局底层 / 回合记忆栏 | 五层存储与原子写、动静装配、混合检索与后台预取、10 工具门控与预算账本 | [进入阅读 →](./docs/modules/01-core-architecture.md) |
+| **02** | 心跳页 | 昼夜节律、本地零成本睡眠、快慢双轴情绪、在场感知与主动开口决策链 | [进入阅读 →](./docs/modules/02-heartbeat.md) |
+| **03** | 基因页 / 首次向导 | L0 常驻人格底座、冷启动角色卡拆解、同会话迭代重拆与失败诊断 | [进入阅读 →](./docs/modules/03-genome-wizard.md) |
+| **04** | 反射页 | L1 行为契约准入规则、自动备份、预算裁剪保护与写入纪律约束 | [进入阅读 →](./docs/modules/04-contract.md) |
+| **05** | 白质页 | L2 「分类门牌」聚合逻辑、泛词过滤、撞词规避与触发词索引重建 | [进入阅读 →](./docs/modules/05-white-matter.md) |
+| **06** | 海马体页 | 当下 `present` 与余温 `moment` 双区管理、三阶渐进模糊演化与原话追忆 | [进入阅读 →](./docs/modules/06-hippocampus.md) |
+| **07** | 皮层页 | L4 分桶文档规范、写前查重、`supersedes` 取代链、原地编辑/归档与工坊 | [进入阅读 →](./docs/modules/07-cortex.md) |
+| **08** | 梦境页 | 闭馆做梦调度、海的梦（7 大检测器巡检）与人的梦（草稿箱）终审闭环 | [进入阅读 →](./docs/modules/08-dream.md) |
+| **09** | 她的抽屉 / QQ 页 | 外部通道架构、NapCat / OneBot 11 无头部署、扫码登录与按需看图省钱 | [进入阅读 →](./docs/modules/09-drawer-channels.md) |
+| **10** | 免疫页 / 设置中心 | 免疫自检、检索账本、多模型路由、本地/远程向量部署、安装与隐私边界 | [进入阅读 →](./docs/modules/10-health-deploy.md) |
 
-> **预览不污染真账**：前端面板每 15 秒轮询 `/api/memo/overview` 时向 `renderContractLayer` / `renderRoutes` / `renderPersonTrack` 传入 `{ track: false }`，只渲染不改写 `lastDrop` 与 `lastIds`，保证 `memo_stats` 与免疫页看到的丢行账本是真实对话注入时的记录。
+<br/>
+<p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
+<h3 align="center">延伸技术文档</h3>
+<br/>
 
-### 1.3 跨层混合检索与二级后台预取引擎
+<p align="center">
+  <a href="./VECTOR.md">向量检索专项说明（VECTOR.md）</a>
+  &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;
+  <a href="./docs/%E5%BF%83%E7%8E%87%E4%B8%8E%E5%BF%83%E6%83%85.md">心率与心情数学模型（docs/心率与心情.md）</a>
+</p>
 
-Forever 把「无感浮现」与「主动深查」拆成两条互补管线，同时覆盖 **L2 路由、L3 余温、L4 皮层**：
+<br/>
+<p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
 
-1. **消息入箱自动预取（`lib/prefetch.js`）**：每当非心跳用户消息触发 `agent/inbox/inserted`：
-   - **L4 同步通道**：先在本地用原句（`normKey` 统一去空格归一）**撞全量触发词**表 `triggers.json`（跳过泛词，只挂在 1 篇档案上的专名享有 `+2` 稀有度加成，门槛 `4` 分）；若未撞上且原句去掉泛词后仍有 `>= 2` 个实词，再降级跑一次 BM25F 全文检索并用「原词 + 同义词」复核 `title + description + triggers + body` 防长文档水词混入。命中后只将**标题 + ≤60 字摘要 + 路径**贴到 `memo-prefetch`，绝不直接塞全文。
-   - **L3 同步 + 异步双通道**：同步调用 `matchEpisodes` 动态剥去设置里的人名（`selfName`/`userName`）与对话虚词 `DIALOGUE_STOP`，按查询串非重叠区间聚块打分（≥4 字长块 `2` 分，短块 `1` 分，同义词重述 `+1`，单同义词 `+0.6`，门槛 `2` 分），捞出 1 条最相关余温（经三阶模糊后展示并自动触发一次 `bumpAsk` 计数，下轮追问即退回清晰一档）；同时异步发起 `vectorService.searchL3`（带 2 分钟 `SEMANTIC_TTL_MS` 与会话隔离槽 `semanticSlots`），**下一轮**预取自动并入，做到零网络阻塞。
-2. **主动混合检索（`memo_search`，`lib/recall.js` / `lib/synonyms.js` / `lib/vector-recall.js`）**：
-   - **BM25F 为主**：零外部分词依赖，中文采用 **2 字滑窗**（自动保留 `A不B`/`A没B` 三字否定中缀如 `睡不着`/`打不开`，并过滤纯助词窗与高频虚词双字组），≤3 字母英文走词边界校验避免 `ui` 撞进 `build`；查询侧通过 `SYNONYM_GROUPS` 扩展同义词，且扩展词贡献乘以 `EXPAND_WEIGHT = 0.45` 防止泛词邻居反客为主；按标准 `BM25`（`k1 = 1.2, b = 0.75`）对 6 个字段（`title / description / triggers / tags / rel / body`）加权计分；经 `tierOf`（默认 `4 / 14`）过滤 `low` 与 `unknown` 低分噪声；显式声明 `supersedes` 的旧版本排序分乘 `0.35` 靠后保留并标 `⚠`。
-   - **向量为副 + RRF 融合（`k = 60`）**：`lib/vector-service.js` 在 `vectorEnabled = false` 时做到**零动态 `import`**；开启后仅当字面检索未填满 `limit` 或最高分 `< 12` 时才触发向量召回（支持 `standby` 懒唤醒与异常静默降级）。索引不依赖外部向量库，而是以 `vectors.jsonl`（base64 编码 `Float32Array`）+ SHA1 内容哈希增量同步，换模型/换精度档位自动清空整库重建；文本截断上限 L4 `6000` / L3 `1000` 字符，最低余弦及格分 L4 `0.45` / L3 `0.50`；最终用 **RRF（Reciprocal Rank Fusion，`k = 60`）** 只按名次融合，规避 BM25F 量纲分与余弦相似度无法直接相加的问题。
-
-### 1.4 10 工具按需门控、检索预算与回合记忆栏
-
-- **7 常驻 + 3 按需工具门控（`lib/tool-gate.js`）**：为了每轮节省非核心工具的 schema token，10 个 `memo_*` 工具分为常驻主干与按需挂载两组：
-
-| 工具名 | 挂载模式 | 核心职责 |
-| :--- | :--- | :--- |
-| `memo_search` | 常驻 | 检索 L2 白质路由、L4 皮层（BM25F/混合）与 L3 海马体钩子（命中自动加固） |
-| `memo_read` | 常驻 | 按路径读取一篇皮层档案正文（不含 frontmatter） |
-| `memo_encode` | 常驻 | 往 L3 写一条当下 `present` 或余温 `moment`（支持 `mid`/`echo` 与当天 `overwrite`） |
-| `memo_consolidate` | 常驻 | 将 L3 钩子提炼写入 L4 档案或 L1 契约，并标记原钩子已转存 |
-| `memo_contract` | 常驻 | 读取、追加或整体重写 L1 契约层 |
-| `memo_stats` | 常驻 | 查看五层体量、注入预算、丢行统计与濒临淡化钩子 |
-| `memo_beat` | 常驻 | 查询心跳精神/心率/心情状态、触发低功耗催促（`poke`）与记录回话 |
-| `memo_inbox` | **按需（24h）** | 梦境「人的梦」草稿箱：整理用户点「存进记忆」接住的草稿并交由人确认 |
-| `memo_dream` | **按需（24h）** | 闭馆做梦整理：扫描库内重复/失效/过期线索并提交提案 |
-| `memo_skill` | **按需（60m）** | 记忆工坊技能自进化：查看/读取技能或提交技能修改提案 |
-
-  按需工具由**排期到点（`dueDream`）、草稿箱非空（`drafts > 0`）、用户口头提及（`TRIGGERS` 正则）**三信号动态注册，并将自动周期期限 `until` 与用户点名期限 `userUntil` 严格分离，确保 5 秒后台轮询不会把用户刚唤出的工具立刻卸掉。
-
-- **检索预算账本与三态空结果（`lib/budget.js`）**：`SearchLedger` 以**宿主轮次编号变化（`noteTurn`）**为节点重置每轮查询次数（`searchRoundCap` 默认 `3` 次/轮）与弱命中额度（`searchMediumCap` 默认 `4` 条/轮），防止同一轮用户连发多条消息重复领额度；同会话内相同「查询词 + 排序后的 `layers` + `limit`」走 `replay` 直接回放不扣次，任意写入操作调用 `clearReplays()` 全局作废所有会话缓存；空结果显式区分 `miss` / `budget` / `replay`。
-- **回合记忆栏（`ForeverTurnTail`，`client.js`）**：结合宿主 `noteTurn` 精准记录的每轮时间窗，独立轮询展示本轮「系统预取了什么（被 `memo_read` 读取过的档案会高亮标记）」与「模型实际调用了哪些记忆读写工具」，并在每轮下方提供一键「存进记忆」入口。
-
-### 单回合执行流水线时序图
-
-```mermaid
-sequenceDiagram
-    participant U as 用户消息
-    participant H as 宿主收件箱与Hook
-    participant PF as 预取与混合检索引擎
-    participant LLM as 模型 (7常驻 + 3按需工具)
-    participant Tail as 回合记忆栏 UI
-
-    U->>H: 发送消息 (agent/inbox/inserted)
-    H->>PF: 同步执行 L4 撞词/BM25F + L3 聚块匹配
-    H--)PF: 异步计算 L3 语义 (存入下轮 semanticSlots)
-    PF-->>LLM: 写入末尾 context (memo-prefetch, 不破前缀缓存)
-    LLM->>LLM: 读取静态 L0/L1/L2门牌/L3当下 + 末尾预取
-    opt 需要深入查证
-        LLM->>PF: 调用 memo_search (SearchLedger 判重与扣轮次额度)
-        PF-->>LLM: 返回命中摘要 / 或区分 miss, budget, replay
-        LLM->>PF: 调用 memo_read 读皮层正文 (点亮预取标记)
-    end
-    LLM-->>U: 输出回复
-    LLM-->>Tail: ForeverTurnTail 按 turn 窗口拉取本轮事件与预取清单
-```
-
-## 02. 心跳页：仿生节律、双轴情绪与主动开口
-
-> ⏳ 复盘整理中
-
-## 03. 基因页与首次向导：L0 人设底座与冷启动
-
-> ⏳ 复盘整理中
-
-## 04. 反射页：L1 行为契约与写入纪律
-
-> ⏳ 复盘整理中
-
-## 05. 白质页：L2 分类门牌与路由索引
-
-> ⏳ 复盘整理中
-
-## 06. 海马体页：L3 情景记忆与渐进模糊
-
-> ⏳ 复盘整理中
-
-## 07. 皮层页：L4 长期知识库与档案工坊
-
-> ⏳ 复盘整理中
-
-## 08. 梦境页：闭馆巡检与提案制草稿箱
-
-> ⏳ 复盘整理中
-
-## 09. 她的抽屉：外部通道与 QQ 多模态
-
-> ⏳ 复盘整理中
-
-## 10. 免疫页、设置中心与部署指南
-
-> ⏳ 复盘整理中
-
----
-
-## 延伸技术文档
-
-- [向量检索专项说明（VECTOR.md）](./VECTOR.md)
-- [心率与心情数学模型（docs/心率与心情.md）](./docs/心率与心情.md)
+<p align="center">
+  <a href="./docs/modules/01-core-architecture.md">开始阅读：01 核心架构 →</a>
+</p>
