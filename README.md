@@ -43,30 +43,49 @@
 **④ 静默错误根本无法得知、无法纠正**
 > 所以我追加了做梦功能，考虑到token使用问题LLM只会在该记录的时候记录和改写版本链，按期固定做梦一次，对当前的记忆库进行死断言/索引撞词/死路由/档案相似/边界规则和工具说明有回声/钩子过期等等..并且会把修正的问题变成提案以单个梦境的方法可视化，用户只需要看改了什么为什么改，然后选择是否通过
 
- **⑤ 记忆使用很不清晰，健康和回执缺失**
+**⑤ 记忆使用很不清晰，健康和回执缺失**
 > 所以我做了记忆健康，实时显示一定时间内的检索次数与命中多少？打开阅读过几次？哪几篇？写入次数、响应耗时（含95分位+中位耗时）、注入是否丢行？多少文档没被使用过？空手率如何？同时在每轮对话下方附带本轮记忆使用/写入详情
 
 **⑥ 少了点仪式感没有交互不够有意思**
-> ~~呃或许这才是我的第一源动力...P~~>
+> ~~呃或许这才是我的第一源动力...P~~
 
 <br/>
-<p align="center"><img src="./docs/images/banner.svg" alt="" width="100%" /></p>
+<p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
 <h3 align="center">系统全景</h3>
 <br/>
 
-```mermaid
-flowchart LR
-    U["用户对话 / QQ 通道"] --> PF["后台预取与混合检索"]
-    L0["L0 基因 · L1 反射 · L2 门牌 · L3 当下"] --> SEC["常驻系统提示 Section"]
-    PF --> CTX["轮次动态上下文 Context"]
-    L4["L4 皮层档案 (永不常驻注入)"] -.->|"按需检索命中"| PF
-    BEAT["心跳节律与双轴情绪"] --> CTX
-    BEAT -.->|"独处决策主动开口"| U
-    DREAM["梦境巡检与草稿提案"] -->|"人工确认后落盘"| L4
-```
+<p align="center">
+  <img src="./docs/images/system-architecture.JPG" alt="FOREVER 系统全景架构图" width="100%" />
+</p>
 
 <p align="center">
-  <sub>详细存储布局、动静上下文装配表、混合检索与 10 工具门控机制见 <a href="./docs/modules/01-core-architecture.md">01 核心架构 →</a></sub>
+  <sub>五层记忆存储、动静上下文装配、后台预取与混合检索、梦境 7 大检测器与心跳/外链通道全景 · 详解见 <a href="./docs/modules/01-core-architecture.md">01 核心架构 →</a></sub>
+</p>
+
+<br/>
+<p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
+<h3 align="center">本次对话参与图谱</h3>
+<br/>
+
+<p align="center">
+  <img src="./docs/images/conversation-hub-map.JPG" alt="FOREVER 本次对话参与图谱" width="100%" />
+</p>
+
+<p align="center">
+  <sub>以单轮「DSH 本次对话」为核心，展示 9 个动静注入槽位来源、后台预取链路、10 工具门控读写回流与核心数学公式</sub>
+</p>
+
+<br/>
+<p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
+<h3 align="center">用户发起对话 · 心跳发起对话运行流程图谱</h3>
+<br/>
+
+<p align="center">
+  <img src="./docs/images/turn-and-heartbeat-flow.JPG" alt="FOREVER 用户发起对话与心跳发起对话运行流程图谱" width="100%" />
+</p>
+
+<p align="center">
+  <sub>上轨「用户发起对话」五步闭环与下轨「心跳主动发起对话」双轴情绪节律及开口概率决策链 · 心跳详解见 <a href="./docs/modules/02-heartbeat.md">02 心跳 →</a></sub>
 </p>
 
 <br/>
