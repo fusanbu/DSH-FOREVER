@@ -10,6 +10,7 @@
 *.bak-*
 
 # 验证脚本与假数据。测试是仓库的一部分，不是包的。
+tests/
 verify-*.mjs
 inventory-*.mjs
 (fake)
