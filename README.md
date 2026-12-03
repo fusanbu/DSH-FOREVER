@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>首页</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>首页</strong><br/>
   <a href="./docs/modules/01-core-architecture.md">01·核心架构/系统全景/功能思路/模块简述 </a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="./docs/modules/02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="./docs/modules/03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
