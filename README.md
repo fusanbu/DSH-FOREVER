@@ -2,15 +2,15 @@
   <img src="./docs/images/DSH-FOREVER.jpg" alt="FOREVER · DSH 仿生记忆系统" width="100%" />
 </p>
 
-<h1 align="center">FOREVER · dsh-forever</h1>
+<h1 align="center">FOREVER · 管理好你们之间的所有记忆</h1>
 
 <p align="center">
-  <sub>运行在 DSH（DeepSeek Harness）上的仿生记忆与主动交互系统 · 五层记忆 · 混合检索 · 心跳情绪 · 梦境整理 · QQ 多通道</sub>
+  <sub>这是DSH（DeepSeek Harness）上的一个仿生记忆系统，涵盖主动交互 · 五层记忆 · 混合检索 · 心跳情绪 · 梦境整理 · 记忆自检</sub>
 </p>
 
 <p align="center">
   <strong>首页</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./docs/modules/01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/01-core-architecture.md">01·核心架构/系统全景/功能思路/模块简述 </a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="./docs/modules/02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="./docs/modules/03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="./docs/modules/04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
@@ -24,14 +24,17 @@
 
 <br/>
 <p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">为什么是 FOREVER</h3>
+<h3 align="center">为什么制作这个</h3>
 <br/>
 
-| 传统记忆 / RAG 插件 | FOREVER 仿生记忆系统 |
+| 体验过其他记忆/RAG插件后以下问题没法全部解决 | 所以我做了FOREVER这个记忆管理系统 |
 | :--- | :--- |
-| 记忆攒多后直接塞爆上下文，或按固定条数硬截断 | **L0–L4 五层分离**：长期皮层档案永不整篇常驻，只注入门牌、硬契约与 4 小时内「当下」 |
-| 单纯靠向量相似度匹配，专名/黑话容易被邻居词淹没 | **混合引擎 + 后台预取**：白质全量撞词 + BM25F + 同义词降权 + 向量 RRF（`k=60`）+ 三态空结果防幻觉 |
-| 只是被动问答工具，不聊就不动、记忆永远不会淡化 | **活体节律 + 梦境闭馆**：本地零成本作息判定、快慢双轴情绪、L3 三阶模糊与提案制整理闭环 |
+| 可视化效果太差，管理起来很不方便 | 所以我把记忆做成**L0–L4 五层分离**，带各自的UI页和管理增删查阅功能 |
+| 单纯靠向量/单纯靠BM25 | 所以我做了个默认使用BM25F来检索的记忆系统，有需求的话可以一键自动部署本地向量模型变**混合引擎**：白质(索引)全量撞词 + BM25F + 同义词降权 + 向量 RRF（`k=60`）+ 三态空结果来预防把没找到当成没这个记忆 |
+| 要么比较节省token但是无法跨越会话，要么能跨越会话但是全是每轮注入上下文的热记忆撑爆token和上下 | 所以用**当下记忆 + 长期余温 + 工作知识库**：来解决跨会话问题、拟人记忆（长/短期）问题、长期可靠的工作文档问题 |
+| 有静默错误无法得知无法纠正 | 所以我追加了做梦功能，考虑到token使用问题LLM只会在该记录的时候记录和改写版本链，按期固定做梦一次，对当前的记忆库进行死断言/索引撞词/死路由/档案相似/边界规则和工具说明有回声/钩子过期等等..并且会把修正的问题变成提案以单个梦境的方法可视化，用户只需要看改了什么为什么改，然后选择是否通过 |
+| 记忆使用很不清晰，健康和回执缺失 | 所以我做了记忆健康，实时显示一定时间内的检索次数命中多少？打开阅读过几次？哪几篇？写入次数、响应耗时（含95分位+中位耗时）、注入是否丢行？多少文档没被使用过？空手率如何？同时在每轮对话下方附带本轮记忆使用/写入详情 |
+| 少了点仪式感没有交互不够有意思 | 呃或许这才是我的第一源动力... |
 
 <br/>
 <p align="center"><img src="./docs/images/banner.svg" alt="" width="100%" /></p>
