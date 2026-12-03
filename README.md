@@ -5,7 +5,7 @@
 <h1 align="center">FOREVER · dsh-forever</h1>
 
 <p align="center">
-  <sub>运行在 DSH（DeepSeek Host）上的仿生记忆与主动交互系统 · 五层记忆 · 混合检索 · 心跳情绪 · 梦境整理 · QQ 多通道</sub>
+  <sub>运行在 DSH（DeepSeek Harness）上的仿生记忆与主动交互系统 · 五层记忆 · 混合检索 · 心跳情绪 · 梦境整理 · QQ 多通道</sub>
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@
 | 只是被动问答工具，不聊就不动、记忆永远不会淡化 | **活体节律 + 梦境闭馆**：本地零成本作息判定、快慢双轴情绪、L3 三阶模糊与提案制整理闭环 |
 
 <br/>
-<p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="./docs/images/DSH-FOREVER.jpg" alt="" width="100%" /></p>
 <h3 align="center">系统全景</h3>
 <br/>
 
