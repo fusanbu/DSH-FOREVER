@@ -1,0 +1,48 @@
+{
+  "name": "dsh-forever",
+  "version": "0.1.4",
+  "type": "module",
+  "description": "仿生记忆系统：基因 / 习惯 / 白质 / 海马体 / 皮层五层，带衰减、巩固与心跳。",
+  "license": "MIT",
+  "icon": "icon.svg",
+  "keywords": ["dsh", "dsh-plugin", "memory", "agent-memory", "long-term-memory"],
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./assets/*": "./assets/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "locale",
+    "assets",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "VECTOR.md"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
+}

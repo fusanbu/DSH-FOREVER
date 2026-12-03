@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "title": "FOREVER 记忆系统",
+    "description": "仿生五层记忆：基因与人设常驻注入、习惯可热改、白质自动生成触发词路由、海马体记录情景钩子并按遗忘曲线褪色、皮层存放全部长期档案。带巩固与心跳。"
+  },
+  "panel": { "label": "FOREVER" },
+  "page": {
+    "title": "FOREVER",
+    "subtitle": "基因 / 习惯 / 白质 / 海马体 / 皮层",
+    "loading": "读取中…",
+    "empty": "这里还什么都没有",
+    "reload": "重新读取",
+    "openDir": "打开数据目录"
+  },
+  "layers": {
+    "l0": "基因",
+    "l0desc": "先天布线：人设与边界。只读、全文注入。",
+    "l1": "习惯",
+    "l1desc": "稳定的偏好与行为模式。每轮注入、有预算、可重写。",
+    "l2": "白质",
+    "l2desc": "词 → 档案的路由。由皮层 frontmatter 自动聚合，不手写。",
+    "l3": "海马体",
+    "l3desc": "情景钩子：这段经历在哪儿。不进注入、会褪色。",
+    "l4": "皮层",
+    "l4desc": "长期内容。永不注入、永不衰减，靠检索命中才被拉出来。"
+  },
+  "l3": {
+    "strength": "强度",
+    "fade": "褪色",
+    "dim": "已淡化",
+    "refs": "指向",
+    "consolidated": "已巩固",
+    "consolidatedYes": "已转存",
+    "consolidatedNo": "未转存",
+    "orphanWarning": "这条快消失了，但皮层里找不到对应内容",
+    "day": "天"
+  },
+  "l4": {
+    "triggers": "触发词",
+    "noTriggers": "未声明触发词，只能全文搜",
+    "docs": "篇"
+  },
+  "heartbeat": {
+    "title": "心跳",
+    "desc": "能量池，不是闹钟：每次主动开口消耗能量，攒够冲动才说。",
+    "energy": "能量",
+    "on": "已开启",
+    "off": "已关闭",
+    "lastBeat": "上次心跳",
+    "never": "还没跳过",
+    "quietHours": "静默时段",
+    "noReply": "无人应答降频"
+  },
+  "settings": {
+    "title": "FOREVER 记忆系统",
+    "desc": "五层记忆的存储位置、注入预算与心跳参数。改完立即生效。",
+    "storage": "存储",
+    "dataDir": "数据目录",
+    "inject": "注入",
+    "l1Budget": "习惯层预算（字符）",
+    "l2Budget": "白质层预算（字符）",
+    "l3Fade": "海马体淡化天数",
+    "beat": "心跳",
+    "beatEnabled": "启用心跳",
+    "beatEnergy": "能量上限",
+    "beatRecover": "能量恢复（分钟/点）",
+    "beatCost": "开口消耗",
+    "beatQuiet": "静默时段",
+    "save": "保存",
+    "saved": "已保存",
+    "reset": "恢复默认"
+  }
+}

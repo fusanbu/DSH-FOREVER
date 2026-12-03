@@ -1,0 +1,5 @@
+# 这里的排除必须写在 lib 目录里，写在根 .npmignore 没用 ——
+# package.json 的 `files` 白名单里写了整个 `lib`，白名单目录会被整体递归收进去，
+# 根目录的忽略规则管不到它（实测：pnpm pack --dry-run 里那七个 .bak 照旧在）。
+*.bak*
+*.bak-*

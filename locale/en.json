@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "title": "FOREVER Memory System",
+    "description": "Biomimetic five-layer memory: genome and boundaries always injected, habits hot-editable, white-matter trigger routing auto-derived, hippocampal episodic hooks fading on a forgetting curve, and cortex holding every long-term document. Includes consolidation and heartbeat."
+  },
+  "panel": { "label": "FOREVER" },
+  "page": {
+    "title": "FOREVER",
+    "subtitle": "Genome / Habits / White matter / Hippocampus / Cortex",
+    "loading": "Loading…",
+    "empty": "Nothing here yet",
+    "reload": "Reload",
+    "openDir": "Open data directory"
+  },
+  "layers": {
+    "l0": "Genome",
+    "l0desc": "Innate wiring: persona and boundaries. Read-only, always injected.",
+    "l1": "Habits",
+    "l1desc": "Stable preferences and behaviour. Injected each turn, budgeted, rewritable.",
+    "l2": "White matter",
+    "l2desc": "Word to document routing, aggregated from cortex frontmatter. Never hand-written.",
+    "l3": "Hippocampus",
+    "l3desc": "Episodic hooks: where an experience lives. Not injected, fades.",
+    "l4": "Cortex",
+    "l4desc": "Long-term content. Never injected, never decays, pulled out only on a retrieval hit."
+  },
+  "l3": {
+    "strength": "Strength",
+    "fade": "Fade",
+    "dim": "Faded",
+    "refs": "Points to",
+    "consolidated": "Consolidated",
+    "consolidatedYes": "Transferred",
+    "consolidatedNo": "Not transferred",
+    "orphanWarning": "This hook is nearly gone, yet the cortex has no matching content",
+    "day": "d"
+  },
+  "l4": {
+    "triggers": "Triggers",
+    "noTriggers": "No triggers declared, full-text search only",
+    "docs": "docs"
+  },
+  "heartbeat": {
+    "title": "Heartbeat",
+    "desc": "An energy pool, not an alarm: each proactive message spends energy, and it speaks only when the urge builds up.",
+    "energy": "Energy",
+    "on": "On",
+    "off": "Off",
+    "lastBeat": "Last beat",
+    "never": "Never yet",
+    "quietHours": "Quiet hours",
+    "noReply": "Slow down with no reply"
+  },
+  "settings": {
+    "title": "FOREVER Memory System",
+    "desc": "Storage location, injection budgets and heartbeat parameters for the five layers. Changes apply immediately.",
+    "storage": "Storage",
+    "dataDir": "Data directory",
+    "inject": "Injection",
+    "l1Budget": "Habits budget (characters)",
+    "l2Budget": "White-matter budget (characters)",
+    "l3Fade": "Hippocampus fade (days)",
+    "beat": "Heartbeat",
+    "beatEnabled": "Enable heartbeat",
+    "beatEnergy": "Energy capacity",
+    "beatRecover": "Recovery (minutes per point)",
+    "beatCost": "Cost per message",
+    "beatQuiet": "Quiet hours",
+    "save": "Save",
+    "saved": "Saved",
+    "reset": "Reset to defaults"
+  }
+}

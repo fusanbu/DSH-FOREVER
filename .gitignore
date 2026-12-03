@@ -1,0 +1,24 @@
+# 回滚点与临时产物。仓库里不留，但本地也别删 —— 它们是改评分算法之前的状态。
+*.bak
+*.bak-*
+
+# 验证脚本自己产出的东西（脚本本身要进仓库，产出不要）
+eval/results-latest.json
+(fake)/
+
+# 打包产物
+*.tgz
+
+# 系统杂物
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+*.pyc
+*.log
+
+# 本机临时诊断脚本、私有评测集与旧版文档过渡备份（本地保留，不进仓库）
+_diag.mjs
+_probe_timing.mjs
+docs/README.legacy.md
+eval/
