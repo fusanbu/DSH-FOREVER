@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="../../README.md">首页</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="../../README.md">首页</a><br/>
   <strong>01 核心架构</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
