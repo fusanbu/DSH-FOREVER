@@ -1,15 +1,15 @@
 <p align="center">
-  <a href="https://github.com/fusanbu/DSH-FOREVER">首页</a><br/>
+  <a href="../../README.md">首页</a>&nbsp;&nbsp;·&nbsp;&nbsp;
   <strong>01 核心架构</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="../02-heartbeat/">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="../03-genome-wizard/">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="../04-contract/">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="../05-white-matter/">05 白质</a><br/>
-  <a href="../06-hippocampus/">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="../07-cortex/">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="../08-dream/">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="../09-drawer-channels/">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="../10-health-deploy/">10 免疫与部署</a>
+  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">05 白质</a><br/>
+  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">10 免疫与部署</a>
 </p>
 
 <h1 align="center">01 · 全局架构与跨层核心引擎</h1>
@@ -21,13 +21,13 @@
 > [!NOTE]
 > - **对应界面**：跨全部 9 个主功能页签 + 对话下方「本回合记忆栏（`ForeverTurnTail`）」
 > - **核心职责**：五层存储与单一写者、原子排队写、动静上下文装配、二级后台预取、BM25F + 向量 RRF 混合检索、10 工具按需门控与检索预算
-> - **核心源码**：[`index.js`](../../../index.js) · [`lib/model.js`](../../../lib/model.js) · [`lib/store.js`](../../../lib/store.js) · [`lib/prompt.js`](../../../lib/prompt.js) · [`lib/prefetch.js`](../../../lib/prefetch.js) · [`lib/recall.js`](../../../lib/recall.js) · [`lib/synonyms.js`](../../../lib/synonyms.js) · [`lib/vector-recall.js`](../../../lib/vector-recall.js) · [`lib/tool-gate.js`](../../../lib/tool-gate.js) · [`lib/budget.js`](../../../lib/budget.js)
+> - **核心源码**：[`index.js`](../../index.js) · [`lib/model.js`](../../lib/model.js) · [`lib/store.js`](../../lib/store.js) · [`lib/prompt.js`](../../lib/prompt.js) · [`lib/prefetch.js`](../../lib/prefetch.js) · [`lib/recall.js`](../../lib/recall.js) · [`lib/synonyms.js`](../../lib/synonyms.js) · [`lib/vector-recall.js`](../../lib/vector-recall.js) · [`lib/tool-gate.js`](../../lib/tool-gate.js) · [`lib/budget.js`](../../lib/budget.js)
 
 <!-- 插图就绪后，把图片放进 docs/images/01-core.png 并取消下面注释 -->
-<!-- <p align="center"><img src="../../images/01-core.png" alt="核心架构与回合记忆栏示意图" width="92%" /></p> -->
+<!-- <p align="center"><img src="../images/01-core.png" alt="核心架构与回合记忆栏示意图" width="92%" /></p> -->
 
 <br/>
-<p align="center"><img src="../../images/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 <h3 align="center">核心效果</h3>
 <br/>
 
@@ -36,7 +36,7 @@
 - **并发长跑不丢档、过程透明**：五层严格贯彻单一写者原则与同路径排队原子写，避免心跳轮询读到半截 JSON；对话下方「本回合记忆栏」实时显示本轮系统预取与模型实际读写行为。
 
 <br/>
-<p align="center"><img src="../../images/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 <h3 align="center">全景架构图</h3>
 <br/>
 
@@ -75,7 +75,7 @@ flowchart LR
 ```
 
 <br/>
-<p align="center"><img src="../../images/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 <h3 align="center">1.1 五层仿生存储、单一写者与原子并发写</h3>
 <br/>
 
@@ -94,7 +94,7 @@ flowchart LR
 2. **临时文件 + 指数退避原子替换（`renameOverwrite`）**：先写入同目录带进程号、时间戳与随机串的 `.tmp` 文件，再原子 `rename` 覆盖目标文件；遇到 Windows 句柄占用的 `EPERM` / `EBUSY` / `EACCES` 时自动按 `10ms / 25ms / 50ms` 退避重试。
 
 <br/>
-<p align="center"><img src="../../images/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 <h3 align="center">1.2 动静分离的上下文装配与预算记账</h3>
 <br/>
 
@@ -116,7 +116,7 @@ flowchart LR
 > **预览不污染真账**：前端面板每 15 秒轮询 `/api/memo/overview` 时向 `renderContractLayer` / `renderRoutes` / `renderPersonTrack` 传入 `{ track: false }`，只渲染不改写 `lastDrop` 与 `lastIds`，保证 `memo_stats` 与免疫页看到的丢行账本是真实对话注入时的记录。
 
 <br/>
-<p align="center"><img src="../../images/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 <h3 align="center">1.3 跨层混合检索与二级后台预取引擎</h3>
 <br/>
 
@@ -130,7 +130,7 @@ Forever 把「无感浮现」与「主动深查」拆成两条互补管线，同
    - **向量为副 + RRF 融合（`k = 60`）**：`lib/vector-service.js` 在 `vectorEnabled = false` 时做到**零动态 `import`**；开启后仅当字面检索未填满 `limit` 或最高分 `< 12` 时才触发向量召回（支持 `standby` 懒唤醒与异常静默降级）。索引不依赖外部向量库，而是以 `vectors.jsonl`（base64 编码 `Float32Array`）+ SHA1 内容哈希增量同步，换模型/换精度档位自动清空整库重建；文本截断上限 L4 `6000` / L3 `1000` 字符，最低余弦及格分 L4 `0.45` / L3 `0.50`；最终用 **RRF（Reciprocal Rank Fusion，`k = 60`）** 只按名次融合，规避 BM25F 量纲分与余弦相似度无法直接相加的问题。
 
 <br/>
-<p align="center"><img src="../../images/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 <h3 align="center">1.4 10 工具按需门控、检索预算与回合记忆栏</h3>
 <br/>
 
@@ -155,7 +155,7 @@ Forever 把「无感浮现」与「主动深查」拆成两条互补管线，同
 - **回合记忆栏（`ForeverTurnTail`，`client.js`）**：结合宿主 `noteTurn` 精准记录的每轮时间窗，独立轮询展示本轮「系统预取了什么（被 `memo_read` 读取过的档案会高亮标记）」与「模型实际调用了哪些记忆读写工具」，并在每轮下方提供一键「存进记忆」入口。
 
 <br/>
-<p align="center"><img src="../../images/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 <h3 align="center">单回合执行流水线时序图</h3>
 <br/>
 
@@ -182,12 +182,12 @@ sequenceDiagram
 ```
 
 <br/>
-<p align="center"><img src="../../images/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="https://github.com/fusanbu/DSH-FOREVER">← 上一页：首页</a>
+  <a href="../../README.md">← 上一页：首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/fusanbu/DSH-FOREVER">返回首页</a>
+  <a href="../../README.md">返回首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="../02-heartbeat/">下一页：02 心跳 →</a>
+  <a href="./02-heartbeat.md">下一页：02 心跳 →</a>
 </p>

@@ -10,16 +10,16 @@
 
 <p align="center">
   <strong>首页</strong><br/>
-  <a href="./docs/modules/01-core-architecture/">01·核心架构/系统全景/功能思路/模块简述 </a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./docs/modules/02-heartbeat/">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./docs/modules/03-genome-wizard/">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./docs/modules/04-contract/">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./docs/modules/05-white-matter/">05 白质</a><br/>
-  <a href="./docs/modules/06-hippocampus/">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./docs/modules/07-cortex/">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./docs/modules/08-dream/">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./docs/modules/09-drawer-channels/">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./docs/modules/10-health-deploy/">10 免疫与部署</a>
+  <a href="./docs/modules/01-core-architecture.md">01·核心架构/系统全景/功能思路/模块简述 </a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/05-white-matter.md">05 白质</a><br/>
+  <a href="./docs/modules/06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./docs/modules/10-health-deploy.md">10 免疫与部署</a>
 </p>
 
 <br/>
@@ -59,7 +59,7 @@
 </p>
 
 <p align="center">
-  <sub>五层记忆存储、动静上下文装配、后台预取与混合检索、梦境 7 大检测器与心跳/外链通道全景 · 详解见 <a href="./docs/modules/01-core-architecture/">01 核心架构 →</a></sub>
+  <sub>五层记忆存储、动静上下文装配、后台预取与混合检索、梦境 7 大检测器与心跳/外链通道全景 · 详解见 <a href="./docs/modules/01-core-architecture.md">01 核心架构 →</a></sub>
 </p>
 
 <br/>
@@ -85,7 +85,7 @@
 </p>
 
 <p align="center">
-  <sub>上轨「用户发起对话」五步闭环与下轨「心跳主动发起对话」双轴情绪节律及开口概率决策链 · 心跳详解见 <a href="./docs/modules/02-heartbeat/">02 心跳 →</a></sub>
+  <sub>上轨「用户发起对话」五步闭环与下轨「心跳主动发起对话」双轴情绪节律及开口概率决策链 · 心跳详解见 <a href="./docs/modules/02-heartbeat.md">02 心跳 →</a></sub>
 </p>
 
 <br/>
@@ -97,16 +97,16 @@
 
 | 模块 | 对应界面 | 核心说明范围 | 入口 |
 | :--- | :--- | :--- | :--- |
-| **01** | 全局底层 / 回合记忆栏 | 五层存储与原子写、动静装配、混合检索与后台预取、10 工具门控与预算账本 | [进入阅读 →](./docs/modules/01-core-architecture/) |
-| **02** | 心跳页 | 昼夜节律、本地零成本睡眠、快慢双轴情绪、在场感知与主动开口决策链 | [进入阅读 →](./docs/modules/02-heartbeat/) |
-| **03** | 基因页 / 首次向导 | L0 常驻人格底座、冷启动角色卡拆解、同会话迭代重拆与失败诊断 | [进入阅读 →](./docs/modules/03-genome-wizard/) |
-| **04** | 反射页 | L1 行为契约准入规则、自动备份、预算裁剪保护与写入纪律约束 | [进入阅读 →](./docs/modules/04-contract/) |
-| **05** | 白质页 | L2 「分类门牌」聚合逻辑、泛词过滤、撞词规避与触发词索引重建 | [进入阅读 →](./docs/modules/05-white-matter/) |
-| **06** | 海马体页 | 当下 `present` 与余温 `moment` 双区管理、三阶渐进模糊演化与原话追忆 | [进入阅读 →](./docs/modules/06-hippocampus/) |
-| **07** | 皮层页 | L4 分桶文档规范、写前查重、`supersedes` 取代链、原地编辑/归档与工坊 | [进入阅读 →](./docs/modules/07-cortex/) |
-| **08** | 梦境页 | 闭馆做梦调度、海的梦（7 大检测器巡检）与人的梦（草稿箱）终审闭环 | [进入阅读 →](./docs/modules/08-dream/) |
-| **09** | 她的抽屉 / QQ 页 | 外部通道架构、NapCat / OneBot 11 无头部署、扫码登录与按需看图省钱 | [进入阅读 →](./docs/modules/09-drawer-channels/) |
-| **10** | 免疫页 / 设置中心 | 免疫自检、检索账本、多模型路由、本地/远程向量部署、安装与隐私边界 | [进入阅读 →](./docs/modules/10-health-deploy/) |
+| **01** | 全局底层 / 回合记忆栏 | 五层存储与原子写、动静装配、混合检索与后台预取、10 工具门控与预算账本 | [进入阅读 →](./docs/modules/01-core-architecture.md) |
+| **02** | 心跳页 | 昼夜节律、本地零成本睡眠、快慢双轴情绪、在场感知与主动开口决策链 | [进入阅读 →](./docs/modules/02-heartbeat.md) |
+| **03** | 基因页 / 首次向导 | L0 常驻人格底座、冷启动角色卡拆解、同会话迭代重拆与失败诊断 | [进入阅读 →](./docs/modules/03-genome-wizard.md) |
+| **04** | 反射页 | L1 行为契约准入规则、自动备份、预算裁剪保护与写入纪律约束 | [进入阅读 →](./docs/modules/04-contract.md) |
+| **05** | 白质页 | L2 「分类门牌」聚合逻辑、泛词过滤、撞词规避与触发词索引重建 | [进入阅读 →](./docs/modules/05-white-matter.md) |
+| **06** | 海马体页 | 当下 `present` 与余温 `moment` 双区管理、三阶渐进模糊演化与原话追忆 | [进入阅读 →](./docs/modules/06-hippocampus.md) |
+| **07** | 皮层页 | L4 分桶文档规范、写前查重、`supersedes` 取代链、原地编辑/归档与工坊 | [进入阅读 →](./docs/modules/07-cortex.md) |
+| **08** | 梦境页 | 闭馆做梦调度、海的梦（7 大检测器巡检）与人的梦（草稿箱）终审闭环 | [进入阅读 →](./docs/modules/08-dream.md) |
+| **09** | 她的抽屉 / QQ 页 | 外部通道架构、NapCat / OneBot 11 无头部署、扫码登录与按需看图省钱 | [进入阅读 →](./docs/modules/09-drawer-channels.md) |
+| **10** | 免疫页 / 设置中心 | 免疫自检、检索账本、多模型路由、本地/远程向量部署、安装与隐私边界 | [进入阅读 →](./docs/modules/10-health-deploy.md) |
 
 <br/>
 <p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
@@ -123,5 +123,5 @@
 <p align="center"><img src="./docs/images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./docs/modules/01-core-architecture/">开始阅读：01 核心架构 →</a>
+  <a href="./docs/modules/01-core-architecture.md">开始阅读：01 核心架构 →</a>
 </p>
