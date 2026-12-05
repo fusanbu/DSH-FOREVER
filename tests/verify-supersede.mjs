@@ -114,5 +114,36 @@ try {
   await rm(dir, { recursive: true, force: true });
 }
 
+console.log('\n【8】L2 路由：触发词直达版本链末端，不再把旧档当门牌');
+{
+  const dir = await mkdtemp(join(tmpdir(), 'memo-sup-route-'));
+  try {
+    const st = await new MemoStore({ dir }).init();
+    const a = await st.createDoc({ bucket: 'work', title: '直达旧版', triggers: ['直达词'], body: 'v1' });
+    const b = await st.createDoc({
+      bucket: 'work',
+      title: '直达中间版',
+      triggers: ['中间词'],
+      body: 'v2',
+      supersedes: [a.rel],
+    });
+    const c = await st.createDoc({
+      bucket: 'work',
+      title: '直达最新版',
+      triggers: ['最新词'],
+      body: 'v3',
+      supersedes: [b.rel],
+    });
+    const built = await st.buildRoutes();
+    ok('旧档的触发词改指链末端', built.routes['直达词']?.rel === c.rel, String(built.routes['直达词']?.rel));
+    ok('不再指回旧档', built.routes['直达词']?.rel !== a.rel);
+    ok('末端标题也跟着换', built.routes['直达词']?.title === '直达最新版');
+    ok('中间档的触发词同样指到末端', built.routes['中间词']?.rel === c.rel, String(built.routes['中间词']?.rel));
+    ok('最新版自己的触发词不受影响', built.routes['最新词']?.rel === c.rel);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 console.log(`\n===== ${pass} 通过 / ${fail} 失败 =====`);
 process.exit(fail === 0 ? 0 : 1);

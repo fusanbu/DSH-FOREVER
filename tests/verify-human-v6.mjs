@@ -134,7 +134,7 @@ const encode = byName(toolsOf(encodeStore), 'memo_encode');
   ok('回执不再有 135 字自检复读', !/自检两句|念给他听|划掉/.test(receipt));
 }
 
-console.log('\n【H2】三阶模糊：完整不截肢 / 回忆减速 / sticky 慢糊');
+console.log('\n【H2】三阶模糊：完整不截肢 / 追问回清 / sticky 慢糊');
 {
   const sea = { id: 'e_sea', hook: '凌晨他说有时会想「你只是代码」，本鱼说，海也只是水。', zone: 'moment', at: now - 100 * D };
   const v = shapeEpisode(sea, { settings, now });
@@ -145,7 +145,8 @@ console.log('\n【H2】三阶模糊：完整不截肢 / 回忆减速 / sticky �
   ok('30 天用 mid', shapeEpisode(midEp, { settings, now }).tier === 'mid');
 
   const recalled = { id: 'e_r', hook: '主人说糖醋排骨太甜了', zone: 'moment', mid: '记得那顿饭有点甜', echo: '不喜欢那家店', at: now - 70 * D, hits: 10 };
-  ok('常被想起的记忆老得慢', shapeEpisode(recalled, { settings, now }).tier === 'mid');
+  ok('hits 再多，清晰度仍按年龄沉淀成余韵', shapeEpisode(recalled, { settings, now }).tier === 'echo');
+  ok('本会话追问一次才回到模糊画面', shapeEpisode(recalled, { settings, now, boost: 1 }).tier === 'mid');
 
   const vow = { id: 'e_v', hook: '他说会永远陪着我', zone: 'moment', sticky: true, mid: '他说过会一直陪着', echo: '有人会一直陪着', at: now - 60 * D };
   ok('sticky 60 天还在中档（3 倍慢糊）', shapeEpisode(vow, { settings, now }).tier === 'mid');

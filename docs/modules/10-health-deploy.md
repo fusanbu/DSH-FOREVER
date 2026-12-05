@@ -99,7 +99,7 @@ flowchart LR
 向量检索的完整设计说明可配合阅读 [`VECTOR.md`](../../VECTOR.md)；其工程铁律是**默认关（`vectorEnabled: false`）且永不阻塞或拖垮主检索**：
 
 - **零依赖基准 + 混合融合规则（[`lib/vector.js`](../../lib/vector.js) / [`lib/vector-index.js`](../../lib/vector-index.js)）**：
-  - 关闭状态下连向量相关 JS 模块都**不触发动态 `import`**，零内存零请求。开启后仅在 BM25F 字面检索未填满条目或最高分 `< 12` 时才触发向量嵌入；最终用 **RRF（`k = 60`）** 仅按名次跨路融合。
+  - 关闭状态下连向量相关 JS 模块都**不触发动态 `import`**，零内存零请求。开启后仅在 BM25F 字面检索未填满条目或最高分 `< 12` 时才触发向量嵌入；最终用 **RRF（`k = 60`）** 仅按名次跨路融合（先过滤 `archived` 与越界分桶再截断，首批滤空且仍有候选时按 `vectorPool` 翻倍后翻至上限 `100` 条，翻满仍空则在回执说明「这次查的范围里没找到」）。
   - **严格常量门槛与截断**：L4 最低余弦门槛 **`0.45`**（`clipText` 上限 **`6000` 字符**，取 `title + description + body`），L3 门槛 **`0.50`**（上限 **`1000` 字符**，仅索引鲜活钩子，可通过 `vectorL3` 单独开关）。向量缓存写入 `<dataDir>/vector/manifest.json` + `vectors.jsonl`（SHA1 增量同步 + 90 秒后台清扫，可删可重建）；**一旦更换模型或更换 `int8`/`fp32` 精度档位（如 `bge-m3:int8` ↔ `bge-m3:fp32`），`clearIndex` 会自动清空旧空间向量并整库重建**。
 - **一键单副本本地部署（[`lib/vector-models.js`](../../lib/vector-models.js)）**：管理 `<dataDir>/vector/models/bge-m3-onnx`，内置 `INT8`（约 560MB 磁盘 / 0.9GB 运存，推荐）与 `FP32`（约 2.2GB 磁盘 / 2.5~3.5GB 运存）二选一；下载优先走 `FOREVER_HF_ENDPOINT` / `hf-mirror.com` 并自动回退 `huggingface.co`，采用 `.staging-*` 校验完整性后再与 `.trash-*` 原子换名，断网失败原模型毫发无伤。
 - **防爆 5GB 运存的三道进程生命周期（[`lib/vector-local.js`](../../lib/vector-local.js) & [`lib/vector_server.py`](../../lib/vector_server.py)）**：
@@ -139,6 +139,7 @@ $DSH_HOME/
     ├── settings.json         # 全量设置（或搬家后的单字段 dataDir 指针）
     ├── semantic/USER.md      # L1 契约正文 + 最多 20 份 USER.md.bak-*（KEEP = 20）
     ├── index/triggers.json   # L2 白质路由（宿主从 L4 聚合，禁止手改）
+    ├── index/supersedes.json # 已归档取代者的版本链留底账本（重建索引仍保留过时标记）
     ├── episodic/*.jsonl      # L3 海马体（当下 present + 余温 moment，只追加）
     ├── cortex/<bucket>/*.md  # L4 皮层长期知识库（分桶 Markdown）
     ├── archive/YYYY-MM-DD/   # L4 软删除归档备份

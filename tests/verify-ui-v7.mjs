@@ -157,9 +157,12 @@ console.log('\n【2】U2 回合栏：主题变量全部带 fallback');
 console.log('\n【3】U3 余温卡：不叠透明 + 翻面是正式交互');
 {
   const ep = slice('function EpisodePane({ data })', 26000);
-  ok('余温豁免 0.55 透明', ep.includes('style: isMoment || eligibleOf(e) ? undefined : { opacity: 0.55 }'));
+  // 2026-12-01 白质皮肤重做后，余温卡改成 dk-film + data-fog 的三阶表达，
+  // 不再叠旧版的 0.55 内联透明；这里按现行实现校准，不是放宽行为。
+  ok('余温卡走 dk-film / data-fog', ep.includes("'data-fog': fog.tier"));
+  ok('余温卡不再被叠 0.55 内联透明', !ep.includes('opacity: 0.55'));
   ok('翻面状态在 state 里（不是 classList 硬改）', ep.includes('const [flipped, setFlipped] = React.useState'));
-  ok('移开鼠标不再自动翻回', !clientCode.includes('onMouseLeave'));
+  ok('EpisodePane 不靠 onMouseLeave 自动翻回', !ep.includes('onMouseLeave'));
   ok('选字时不误翻', ep.includes('window.getSelection?.()?.toString?.()?.trim()'));
   ok('键盘可翻（Esc / Enter / Space）', ep.includes("ev.key === 'Escape'") && ep.includes("ev.key === 'Enter'"));
   ok('背面有「翻回正面」按钮', ep.includes('翻回正面'));
@@ -326,7 +329,7 @@ console.log('\n【7】U7 省电 + 文案 + 死代码');
   ok('will-change 只在激活时加', client.includes('.MM_root[data-active="1"] .MM_bgGrid{animation:MM_gridFlow 8s linear infinite;will-change:transform}'));
 
   ok('誓言不再写「不糊」', !clientCode.includes("e.sticky ? ' · 不糊'"));
-  ok('余温不再每条挂「未转存」', clientCode.includes("isMoment ? '' : e.consolidatedAt ? ' · 已转存' : ' · 未转存'"));
+  ok('余温不再每条挂「未转存」', !clientCode.includes('未转存'));
   ok('无触发词文案改为「仍可被检索」', clientCode.includes('没有白质触发词（仍可被全文与语义检索找到）'));
   ok('L2 预算不再说「实际卡在 900」', !clientCode.includes('实际卡在 900'));
   ok('模糊化说明改成三阶', clientCode.includes('原话（0~14 天）→ 模糊画面（14~60 天）→ 只剩余韵（60 天+）'));

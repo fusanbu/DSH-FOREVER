@@ -70,8 +70,10 @@ flowchart LR
 - **零依赖 YAML 子集与原子并发写**：
   - [`lib/model.js`](../../lib/model.js)（`parseFrontmatter`）与 [`lib/store.js`](../../lib/store.js)（`serializeDoc`）实现手写无依赖 frontmatter 解析序列化：**所有字段值统一走 `JSON.stringify` / `JSON.parse`**，彻底避免引号、反斜杠、逗号数组反复读写导致转义翻倍的问题；标准字段为 `title`、`description`、`triggers`、`tags`、`supersedes`（自动去除自引用）、`source`、`status`（`active` / `archived`）、`updatedAt`，其余自定义键在编辑时原样保留。
   - `updateDoc` 写盘前通过 `fmFingerprint`（忽略 `updatedAt`）判断正文与元数据是否毫无变化，无变动直接返回 `changed: false`；凡落盘修改必经 `writeTextAtomic` 临时文件 + 退避改名。
+  - **L4 读改写也排队（2026-12-05 补）**：`createDoc` / `updateDoc` / `archiveDoc` / `patchDocBody` 都按文档绝对路径走同一把进程内串行锁。`writeTextAtomic` 只保证“不读到半截文件”，挡不住两个写者同时“读整篇 → 改字段 → 整篇写回”；锁把这段读改写串起来。`updateDoc(rel, patch, { baseUpdatedAt })` 在锁里比对版本锚，面板与提案的“读快照 → 保存”不再有检查与写入之间的窗口，对不上返回 `stale` 且一个字不写。Windows 下锁 key 会折大小写（`work/a.md` 与 `WORK/a.md` 是同一个文件），实际文件名保持原样。
 - **软删归档与局部精修锁**：
   - 皮层文档删档不作物理销毁，而是调用 `archiveDoc` 迁至 `<dataDir>/archive/<YYYY-MM-DD>/<rel>`（目标冲突时追加 `-<ts>` 防 Windows `EPERM`）并立即重建 L2；`patchDocBody` 执行局部替换时要求 `before` 原文在正文中**精确只出现一次**（`0` 次报 `not-found`，`>=2` 次报 `ambiguous` 拒改）；前端与提案写回均校验 `baseUpdatedAt` 版本锚。
+  - **归档前把版本链留底（2026-12-05 补）**：新版被归档、文件搬出 cortex 后，它的 frontmatter 就扫不到了。`archiveDoc` 会先把「这篇取代了谁」写进 `index/supersedes.json` 账本；`buildRoutes` 与 `memo_search` 再把账本并回 supersede 索引。于是旧档仍然可查，但会标「已过时：取代它的《X》已归档，目前没有确认的新版」，拿 35 分而不是 100（且 L2+L4 同搜时现行档案自动排在过时旧档前面）。明确把新版恢复回 cortex 后，frontmatter 重新说了算，新版回到当前答案。
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>

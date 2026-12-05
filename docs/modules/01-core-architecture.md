@@ -85,12 +85,12 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **L0** | **基因** | `$DSH_HOME/AGENTS.md` | DSH 原生每轮全文注入 | 永不 | 仅用户本人（首次向导仅在空白时代写一次） |
 | **L1** | **反射（契约）** | `semantic/USER.md` | 每轮常驻，受 `contractBudget`（默认 `1200` 字）保护 | 永不 | `memo_contract` 或用户手动编辑（重写只留最近 20 份备份） |
-| **L2** | **白质（路由）** | `index/triggers.json` | 每轮仅注入「分类门牌 + 代表词」，受 `l2Budget`（默认 `1800` 字）保护 | 永不（随 L4 重建） | **仅宿主自动从 L4 frontmatter 聚合**，禁止人或模型手写 |
-| **L3** | **海马体（情景）** | `episodic/YYYY-MM-DD.jsonl` | 仅当下 `present`（4 小时内、最多 2 条）注入；余温 `moment` 不注入 | 三阶渐进模糊 | `memo_encode` / 命中再巩固（**只追加不改行**，读时按 `id` 折叠） |
+| **L2** | **白质（路由）** | `index/triggers.json`（含归档取代留底 `index/supersedes.json`） | 每轮仅注入「分类门牌 + 代表词」，受 `l2Budget`（默认 `1800` 字）保护；触发词自动重定向到版本链末端 | 永不（随 L4 重建） | **仅宿主自动从 L4 frontmatter 聚合**，禁止人或模型手写 |
+| **L3** | **海马体（情景）** | `episodic/YYYY-MM-DD.jsonl` | 仅当下 `present`（4 小时内、最多 2 条）注入；余温 `moment` 不注入 | 三阶渐进模糊 | `memo_encode` / `updateEpisodeById` 锁内重折叠再加固（**只追加不改行**，旧快照不盖回更正） |
 | **L4** | **皮层（档案）** | `cortex/<bucket>/*.md` | **永不常驻注入** | 永不 | `memo_consolidate` 或面板原地管理（frontmatter 统一走 JSON 序列化防转义翻倍） |
 
-为防止心跳 5 秒轮询、前端刷新与模型写盘撞车读到 0 字节半截文件导致状态归零，`lib/store.js` 的 `writeTextAtomic` 实现了双层并发保护：
-1. **同路径异步串行队列（`writeChains`）**：同一目标文件的写入在内存队列中严格依次执行，互不踩踏。
+为防止心跳 5 秒轮询、前端刷新与模型写盘撞车读到 0 字节半截文件或并发丢写，[`lib/store.js`](../../lib/store.js) 实现了多层并发保护：
+1. **同路径异步串行队列（`writeChains`）与 L4 读-改-写锁（`withDocPathLock`）**：在 Windows 下统一按路径小写折键排入串行链（不改动磁盘实际文件名大小写），确保建档判重、版本锚校验与原子替换之间无竞争窗口。
 2. **临时文件 + 指数退避原子替换（`renameOverwrite`）**：先写入同目录带进程号、时间戳与随机串的 `.tmp` 文件，再原子 `rename` 覆盖目标文件；遇到 Windows 句柄占用的 `EPERM` / `EBUSY` / `EACCES` 时自动按 `10ms / 25ms / 50ms` 退避重试。
 
 <br/>
@@ -126,8 +126,8 @@ Forever 把「无感浮现」与「主动深查」拆成两条互补管线，同
    - **L4 同步通道**：先在本地用原句（`normKey` 统一去空格归一）**撞全量触发词**表 `triggers.json`（跳过泛词，只挂在 1 篇档案上的专名享有 `+2` 稀有度加成，门槛 `4` 分）；若未撞上且原句去掉泛词后仍有 `>= 2` 个实词，再降级跑一次 BM25F 全文检索并用「原词 + 同义词」复核 `title + description + triggers + body` 防长文档水词混入。命中后只将**标题 + ≤60 字摘要 + 路径**贴到 `memo-prefetch`，绝不直接塞全文。
    - **L3 同步 + 异步双通道**：同步调用 `matchEpisodes` 动态剥去设置里的人名（`selfName`/`userName`）与对话虚词 `DIALOGUE_STOP`，按查询串非重叠区间聚块打分（≥4 字长块 `2` 分，短块 `1` 分，同义词重述 `+1`，单同义词 `+0.6`，门槛 `2` 分），捞出 1 条最相关余温（经三阶模糊后展示并自动触发一次 `bumpAsk` 计数，下轮追问即退回清晰一档）；同时异步发起 `vectorService.searchL3`（带 2 分钟 `SEMANTIC_TTL_MS` 与会话隔离槽 `semanticSlots`），**下一轮**预取自动并入，做到零网络阻塞。
 2. **主动混合检索（`memo_search`，`lib/recall.js` / `lib/synonyms.js` / `lib/vector-recall.js`）**：
-   - **BM25F 为主**：零外部分词依赖，中文采用 **2 字滑窗**（自动保留 `A不B`/`A没B` 三字否定中缀如 `睡不着`/`打不开`，并过滤纯助词窗与高频虚词双字组），≤3 字母英文走词边界校验避免 `ui` 撞进 `build`；查询侧通过 `SYNONYM_GROUPS` 扩展同义词，且扩展词贡献乘以 `EXPAND_WEIGHT = 0.45` 防止泛词邻居反客为主；按标准 `BM25`（`k1 = 1.2, b = 0.75`）对 6 个字段（`title / description / triggers / tags / rel / body`）加权计分；经 `tierOf`（默认 `4 / 14`）过滤 `low` 与 `unknown` 低分噪声；显式声明 `supersedes` 的旧版本排序分乘 `0.35` 靠后保留并标 `⚠`。
-   - **向量为副 + RRF 融合（`k = 60`）**：`lib/vector-service.js` 在 `vectorEnabled = false` 时做到**零动态 `import`**；开启后仅当字面检索未填满 `limit` 或最高分 `< 12` 时才触发向量召回（支持 `standby` 懒唤醒与异常静默降级）。索引不依赖外部向量库，而是以 `vectors.jsonl`（base64 编码 `Float32Array`）+ SHA1 内容哈希增量同步，换模型/换精度档位自动清空整库重建；文本截断上限 L4 `6000` / L3 `1000` 字符，最低余弦及格分 L4 `0.45` / L3 `0.50`；最终用 **RRF（Reciprocal Rank Fusion，`k = 60`）** 只按名次融合，规避 BM25F 量纲分与余弦相似度无法直接相加的问题。
+   - **BM25F 为主**：零外部分词依赖，中文采用 **2 字滑窗**（自动保留 `A不B`/`A没B` 三字否定中缀如 `睡不着`/`打不开`，并过滤纯助词窗与高频虚词双字组），≤3 字母英文走词边界校验避免 `ui` 撞进 `build`；查询侧通过 `SYNONYM_GROUPS` 扩展同义词，且扩展词贡献乘以 `EXPAND_WEIGHT = 0.45` 防止泛词邻居反客为主；按标准 `BM25`（`k1 = 1.2, b = 0.75`）对 6 个字段（`title / description / triggers / tags / rel / body`）加权计分；经 `tierOf`（默认 `4 / 14`）过滤 `low` 与 `unknown` 低分噪声；显式声明 `supersedes`（含已归档取代者的留底账本 `index/supersedes.json`）的旧版本排序分乘 `0.35` 靠后保留并标 `⚠`，且 L2+L4 同搜时现行有效档案自动排在降权旧档之前。
+   - **向量为副 + RRF 融合（`k = 60`）**：`lib/vector-service.js` 在 `vectorEnabled = false` 时做到**零动态 `import`**；开启后仅当字面检索未填满 `limit` 或最高分 `< 12` 时才触发向量召回（支持 `standby` 懒唤醒与异常静默降级）。检索结果先过滤 `archived` / 越界分桶再 `slice` 截断；若首批滤空且仍有候选，按 `vectorPool` 翻倍后翻至上限 `100` 条，翻满仍空则诚实提示「这次查的范围里没找到」。索引以 `vectors.jsonl`（base64 编码 `Float32Array`）+ SHA1 内容哈希增量同步，换模型/换精度档位自动清空整库重建；文本截断上限 L4 `6000` / L3 `1000` 字符，最低余弦及格分 L4 `0.45` / L3 `0.50`；最终用 **RRF（Reciprocal Rank Fusion，`k = 60`）** 只按名次融合，规避 BM25F 量纲分与余弦相似度无法直接相加的问题。
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>

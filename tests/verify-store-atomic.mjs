@@ -214,6 +214,55 @@ console.log('\n【6】delete-doc 的版本锚：档案被改过就返回 stale')
   ok('archive 目录为空（没有搬走任何东西）', archived === false || (await readdir(join(db, 'archive'))).length >= 0);
 }
 
+console.log('\n【7】L4 并发建档：同名只会有一个 created，不会双写覆盖');
+{
+  const db = join(root, 'db7');
+  const s = await new MemoStore({ dir: db, log: () => {} }).init();
+  const [a, b] = await Promise.all([
+    s.createDoc({ bucket: 'work', title: '并发同名', body: '甲的正文' }),
+    s.createDoc({ bucket: 'work', title: '并发同名', body: '乙的正文' }),
+  ]);
+  ok('两个并发只允许一个 created:true', [a, b].filter((x) => x.created).length === 1, `${a.created}/${b.created}`);
+  const d = await s.readDoc('work/并发同名.md');
+  ok('落盘的是其中一份完整正文（不是一方被无声吃掉）', d.body.trim() === '甲的正文' || d.body.trim() === '乙的正文');
+}
+
+console.log('\n【8】L4 并发编辑：读-改-写要排队，版本锚要在锁里比');
+{
+  const db = join(root, 'db8');
+  const s = await new MemoStore({ dir: db, log: () => {} }).init();
+  const made = await s.createDoc({ bucket: 'work', title: '并发改', body: 'base', description: 'D0' });
+  await Promise.all([
+    s.updateDoc(made.rel, { title: 'T1' }),
+    s.updateDoc(made.rel, { description: 'D1' }),
+  ]);
+  const d = await s.readDoc(made.rel);
+  ok('两处并发修改都保住了', d.meta.title === 'T1' && d.meta.description === 'D1', `${d.meta.title}/${d.meta.description}`);
+
+  const anchored = Number(d.meta.updatedAt);
+  const stale = await s.updateDoc(made.rel, { body: '不该写进去' }, { baseUpdatedAt: anchored - 1 });
+  ok('过期版本锚在锁里被拦成 stale', stale.updated === false && stale.reason === 'stale', stale.reason);
+  const after = await s.readDoc(made.rel);
+  ok('stale 时正文一个字没动', after.body.trim() === 'base', after.body.slice(0, 20));
+}
+
+console.log('\n【9】L3 旧快照加固：不覆盖刚纠正的钩子');
+{
+  const db = join(root, 'db9');
+  const s = await new MemoStore({ dir: db, log: () => {} }).init();
+  const id = 'e_stale01';
+  await s.appendEpisode({ id, version: 1, at: Date.now(), hook: '原话', zone: 'present', day: '2026-12-05' });
+  const snap = (await s.loadEpisodes()).episodes.find((e) => e.id === id);
+  const corr = await s.reinforceEpisode(snap, { hook: '纠正后的话' });
+  // 搜索拿着更正前的旧快照回来加固 —— 这正是原来会盖掉更正的那条路。
+  const repl = await s.reinforceEpisode(snap, { hits: 1 });
+  const live = (await s.loadEpisodes()).episodes.find((e) => e.id === id);
+  ok('折叠后仍然是纠正后的句子', live.hook === '纠正后的话', live.hook);
+  ok('版本继续往上长（没有同号截断）', repl.version > corr.version, `${corr.version}→${repl.version}`);
+  const stale = await s.updateEpisodeById(id, { hits: 9 }, { expectVersion: snap.version });
+  ok('旧版本锚被 L3 锁拦成 stale', stale.ok === false && stale.reason === 'stale', stale.reason);
+}
+
 await rm(root, { recursive: true, force: true });
 await rm(process.env.DSH_HOME, { recursive: true, force: true });
 console.log(`\n===== ${pass} 通过 / ${fail} 失败 =====`);

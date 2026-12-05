@@ -108,14 +108,16 @@ console.log('\n【5】超过 180 有效天：极轻地补一句「记不清」')
   ok('90 天还没到「记不清」', !/记不清/.test(early.text), early.text);
 }
 
-console.log('\n【6】回忆越多，老得越慢');
+console.log('\n【6】hits 只管牢固，不再让余温对没问过它的会话变清晰');
 {
   const base = mk(HOOK, 70, { mid: MID, echo: ECHO });
   const recalled = mk(HOOK, 70, { mid: MID, echo: ECHO, hits: 10 });
-  ok('原始有效天数 = 70', Math.round(effDaysOf(base, now)) === 70, String(effDaysOf(base, now)));
-  ok('被想起 10 次 → 有效天数减半以上', effDaysOf(recalled, now) <= 14, String(effDaysOf(recalled, now)));
+  ok('清晰度天数只看年龄 = 70', Math.round(effDaysOf(base, now)) === 70, String(effDaysOf(base, now)));
+  ok('被想起 10 次也不改变清晰度天数', Math.round(effDaysOf(recalled, now)) === 70, String(effDaysOf(recalled, now)));
   ok('70 天没被想起 = 余韵', shapeMoment(base, now).tier === 'echo', shapeMoment(base, now).text);
-  ok('70 天常被想起 = 模糊画面（慢老化）', shapeMoment(recalled, now).tier === 'mid', shapeMoment(recalled, now).text);
+  ok('70 天常被想起仍然只到余韵（hits 不再放慢清晰度）', shapeMoment(recalled, now).tier === 'echo', shapeMoment(recalled, now).text);
+  ok('本会话追问一次 → 回退到模糊画面', shapeMoment(recalled, now, 1).tier === 'mid', shapeMoment(recalled, now, 1).text);
+  ok('本会话追问两次 → 回到原话档', shapeMoment(recalled, now, 2).tier === 'exact', shapeMoment(recalled, now, 2).text);
   ok('hits 从 state 也能读到', hitsOf({ state: { hits: 3 } }) === 3);
 }
 
