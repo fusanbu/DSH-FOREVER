@@ -97,7 +97,7 @@ flowchart LR
     end
 
     subgraph Prompt["上下文装配 · Prompt Cache 动静隔离"]
-        SEC["静态 Section 204~209 · 每5秒刷新"]
+        SEC["静态 Section 204~209 · 本地每5秒刷新，装配冻结快照"]
         CTX["动态 Context 880~900 · 末尾按会话分槽"]
     end
 
@@ -117,11 +117,11 @@ flowchart LR
 
 | 层级 | 名称 | 磁盘位置 | 注入方式 | 遗忘与衰减 | 单一写者 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **L0** | **基因** | `genome/genome.md` | FOREVER system section（`order: 204`），每轮常驻、不参与压缩 | 永不 | 仅用户本人（首次向导仅在空白时代写一次；工具层由 `lib/genome-guard.js` 拦截模型改写） |
-| **L1** | **反射（契约）** | `semantic/USER.md` | 每轮常驻，受 `contractBudget`（默认 `1200` 字）保护 | 永不 | `forever_contract` 或用户手动编辑（重写只留最近 20 份备份） |
-| **L2** | **白质（路由）** | `index/triggers.json`（含归档取代留底 `index/supersedes.json`） | 每轮仅注入「分类门牌 + 代表词」，受 `l2Budget`（默认 `1800` 字）保护；触发词自动重定向到版本链末端 | 永不（随 L4 重建） | **仅宿主自动从 L4 frontmatter 聚合**，禁止人或模型手写 |
-| **L3** | **海马体（情景）** | `episodic/YYYY-MM-DD.jsonl` | 仅当下 `present`（4 小时内、最多 2 条）注入；余温 `moment` 不注入 | 三阶渐进模糊 | `forever_encode` / `updateEpisodeById` 锁内重折叠再加固（**只追加不改行**，旧快照不盖回更正） |
-| **L4** | **皮层（档案）** | `cortex/<bucket>/*.md` | **永不常驻注入** | 永不 | `forever_consolidate` 或面板原地管理（frontmatter 统一走 JSON 序列化防转义翻倍） |
+| **L0** | **基因** | `genome/genome.md` | FOREVER System Section（`order: 204`），写入System层，每轮常驻、不参与压缩 | 永不 | 仅用户本人可以改（仅首次向导仅时因空白写一次；工具层由 `lib/genome-guard.js` 拦截模型改写） |
+| **L1** | **反射（契约）** | `semantic/USER.md` | 写入System层，每轮常驻、不参与压缩，受 `contractBudget` 保护 | 永不 | 模型可以自己添加`forever_contract` 或用户手动编辑 |
+| **L2** | **白质（路由）** | `index/triggers.json`（含归档取代留底 `index/supersedes.json`） | 写入System层，每轮常驻、不参与压缩，仅注入「分类门牌 + 代表词」少量内容，受 `l2Budget` 保护；触发词自动重定向到版本链末端 | 永不（随 L4 重建） | **仅宿主自动从 L4 frontmatter 聚合**，禁止人或模型手写 |
+| **L3** | **海马体（情景）** | `episodic/YYYY-MM-DD.jsonl` | 仅当下 `present`（4小时内事件记忆，是短句而且最多2条）注入，余温记忆 `moment` 不注入 | 三阶渐进模糊+遗忘曲线 | `forever_encode` / `updateEpisodeById` 写入顺序是锁内重折叠再加固（存储形态则是**只追加不改行**，旧快照不盖回更正） |
+| **L4** | **皮层（档案）** | `cortex/<bucket>/*.md` | **永不主动注入**模型按需写入，按需调用 | 永不 | 可以把记忆整理成 L4 长期档案(`forever_consolidate`)。你也可以在面板中自己直接修改档案的标题、触发词和正文。（另外保存修改信息的时候 frontmatter 统一走 JSON 序列化防转义翻倍） |
 
 为防止心跳 5 秒轮询、前端刷新与模型写盘撞车读到 0 字节半截文件或并发丢写，[`lib/store.js`](../../lib/store.js) 实现了多层并发保护：
 1. **同路径异步串行队列（`writeChains`）与 L4 读-改-写锁（`withDocPathLock`）**：在 Windows 下统一按路径小写折键排入串行链（不改动磁盘实际文件名大小写），确保建档判重、版本锚校验与原子替换之间无竞争窗口。
