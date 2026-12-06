@@ -12,7 +12,7 @@ import { mkdtemp, readFile, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { buildTools } from '../lib/tools.js';
 import { DEFAULT_SETTINGS } from '../lib/model.js';
 import { SearchLedger } from '../lib/budget.js';
@@ -29,7 +29,7 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-archive-sup-'));
+const dir = await mkdtemp(join(tmpdir(), 'forever-archive-sup-'));
 const settings = { ...DEFAULT_SETTINGS };
 
 const searchWith = (store) => {
@@ -39,7 +39,7 @@ const searchWith = (store) => {
     saveSettings: async (p) => p,
     ledger: new SearchLedger(),
   });
-  return tools.find((t) => t.name === 'memo_search');
+  return tools.find((t) => t.name === 'forever_search');
 };
 
 let store = null;
@@ -47,7 +47,7 @@ let oldDoc = null;
 let newDoc = null;
 let archived = null;
 try {
-  store = await new MemoStore({ dir, log: () => {} }).init();
+  store = await new ForeverStore({ dir, log: () => {} }).init();
   oldDoc = await store.createDoc({
     bucket: 'work',
     title: '去北门',
@@ -78,7 +78,7 @@ try {
   );
 
   // 模拟重启：换一个 store 实例，重新扫皮层 + 重建路由。
-  store = await new MemoStore({ dir, log: () => {} }).init();
+  store = await new ForeverStore({ dir, log: () => {} }).init();
   const built = await store.buildRoutes();
   await store.saveRoutes(built.routes);
 
@@ -119,7 +119,7 @@ try {
   const from = join(dir, archived.movedTo);
   const to = join(dir, 'cortex', newDoc.rel);
   await rename(from, to);
-  store = await new MemoStore({ dir, log: () => {} }).init();
+  store = await new ForeverStore({ dir, log: () => {} }).init();
   const rebuilt = await store.buildRoutes();
   await store.saveRoutes(rebuilt.routes);
   search = searchWith(store);

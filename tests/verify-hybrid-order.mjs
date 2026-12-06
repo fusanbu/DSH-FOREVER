@@ -47,7 +47,7 @@ const vec = (a, b) => encodeVector(Float32Array.from([a, b]));
 
 /** 造「前 archived 篇都是 archived、最后 active 篇是活档」的假索引。 */
 const buildFixture = async ({ archived = 3, active = 1 } = {}) => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'memo-hybrid-'));
+  const dataDir = await mkdtemp(join(tmpdir(), 'forever-hybrid-'));
   const vdir = join(dataDir, 'vector');
   await mkdir(vdir, { recursive: true });
   const docs = [];
@@ -141,7 +141,7 @@ console.log('\n【4】回执措辞：范围里没找到，不说成库里没有'
   };
   const settings = { ...DEFAULT_SETTINGS };
   const tools = buildTools({ store: () => store, getSettings: () => settings, saveSettings: async (p) => p, ledger: null });
-  const search = tools.find((t) => t.name === 'memo_search');
+  const search = tools.find((t) => t.name === 'forever_search');
   const value = {
     ok: true,
     state: 'miss',
@@ -158,7 +158,7 @@ console.log('\n【4】回执措辞：范围里没找到，不说成库里没有'
   ok('带上了候选条数', text.includes('6 条'), text.split('\n')[0]);
 }
 
-console.log('\n【5】端到端：memo_search 走 hybridSearchDocs 时必须保留 poolExhausted / filtered');
+console.log('\n【5】端到端：forever_search 走 hybridSearchDocs 时必须保留 poolExhausted / filtered');
 {
   const fx = await buildFixture({ archived: 6, active: 0 });
   try {
@@ -193,7 +193,7 @@ console.log('\n【5】端到端：memo_search 走 hybridSearchDocs 时必须保�
         embed: (t) => fx.provider.embed(t),
       },
     });
-    const search = tools.find((t) => t.name === 'memo_search');
+    const search = tools.find((t) => t.name === 'forever_search');
     const value = await search.execute({ query: 'zzzqqq', layers: ['l4'], limit: 3 }, { session: { id: 'hyb-e2e' } });
     ok('e2e 透传 poolExhausted', value.poolExhausted === true, String(value.poolExhausted));
     ok('e2e 透传 poolUsed=6', value.poolUsed === 6, String(value.poolUsed));

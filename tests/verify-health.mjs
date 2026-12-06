@@ -25,7 +25,7 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-health-'));
+const dir = await mkdtemp(join(tmpdir(), 'forever-health-'));
 const settings = { dataDir: dir };
 const DAY = 24 * 3600 * 1000;
 
@@ -103,7 +103,7 @@ console.log('\n【3】汇总：按天拆开');
 
 console.log('\n【4】空账本：不炸、给零');
 {
-  const empty = await mkdtemp(join(tmpdir(), 'memo-health-empty-'));
+  const empty = await mkdtemp(join(tmpdir(), 'forever-health-empty-'));
   const s = await summarizeUsage({ dataDir: empty }, { days: 7 });
   ok('没有数据时不给 NaN', Number.isFinite(s.emptyRate) && Number.isFinite(s.avgMs));
   ok('空手率 0', s.emptyRate === 0);

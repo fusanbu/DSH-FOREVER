@@ -15,10 +15,10 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const prevHome = process.env.DSH_HOME;
-const root = await mkdtemp(join(tmpdir(), 'memo-guard-'));
+const root = await mkdtemp(join(tmpdir(), 'forever-guard-'));
 process.env.DSH_HOME = join(root, 'home');
 
-const { MemoStore } = await import('../lib/store.js');
+const { ForeverStore } = await import('../lib/store.js');
 const { registerRoutes, trustedLocally } = await import('../lib/routes.js');
 const { DEFAULT_SETTINGS } = await import('../lib/model.js');
 const { extractLocalImages, isAllowedImagePath } = await import('../lib/chatty.js');
@@ -38,8 +38,8 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const dataDir = join(root, 'memo');
-const store = await new MemoStore({ dir: dataDir, log: () => {} }).init();
+const dataDir = join(root, 'forever');
+const store = await new ForeverStore({ dir: dataDir, log: () => {} }).init();
 const settings = { ...DEFAULT_SETTINGS, dataDir };
 
 const handlers = new Map();
@@ -119,34 +119,34 @@ const request = (path, { method = 'GET', body } = {}) =>
 console.log('\n【1】写路由只认 POST（GET 一律 405）');
 {
   const writePaths = [
-    '/api/memo/triggers',
-    '/api/memo/bucket',
-    '/api/memo/rebuild',
-    '/api/memo/wizard',
-    '/api/memo/reveal-agents',
-    '/api/memo/inbox/mark',
-    '/api/memo/proposals/apply',
-    '/api/memo/proposals/reject',
-    '/api/memo/qq/install',
-    '/api/memo/qq/start',
-    '/api/memo/qq/stop',
-    '/api/memo/qq/restart',
-    '/api/memo/qq/apply',
-    '/api/memo/qq/tidy',
-    '/api/memo/beat?action=poke',
+    '/api/forever/triggers',
+    '/api/forever/bucket',
+    '/api/forever/rebuild',
+    '/api/forever/wizard',
+    '/api/forever/reveal-agents',
+    '/api/forever/inbox/mark',
+    '/api/forever/proposals/apply',
+    '/api/forever/proposals/reject',
+    '/api/forever/qq/install',
+    '/api/forever/qq/start',
+    '/api/forever/qq/stop',
+    '/api/forever/qq/restart',
+    '/api/forever/qq/apply',
+    '/api/forever/qq/tidy',
+    '/api/forever/beat?action=poke',
   ];
   for (const path of writePaths) {
     const r = await request(path, { method: 'GET' });
     ok(`GET ${path} → 405`, r.status === 405 && r.body?.ok === false, `status=${r.status}`);
   }
-  ok('405 的提示说得清楚（只接受 POST）', (await request('/api/memo/qq/stop')).body.error.includes('只接受 POST'));
+  ok('405 的提示说得清楚（只接受 POST）', (await request('/api/forever/qq/stop')).body.error.includes('只接受 POST'));
   ok('心跳动作没有被真的执行', beatCalls.length === 0, beatCalls.join(','));
 
-  const poke = await request('/api/memo/beat?action=poke', { method: 'POST', body: { action: 'poke' } });
+  const poke = await request('/api/forever/beat?action=poke', { method: 'POST', body: { action: 'poke' } });
   ok('POST poke 正常执行', poke.status === 200 && poke.body?.ok === true && beatCalls.includes('poke'));
 
   // 读接口照旧能 GET。
-  const contract = await request('/api/memo/contract');
+  const contract = await request('/api/forever/contract');
   ok('契约列表 GET 仍然可用', contract.status === 200 && Array.isArray(contract.body?.value?.items));
 
   const client = await readFile(new URL('../client.js', import.meta.url), 'utf8');
@@ -157,7 +157,7 @@ console.log('\n【1】写路由只认 POST（GET 一律 405）');
 console.log('\n【2】出站图片白名单');
 {
   const home = process.env.DSH_HOME;
-  const mediaDir = join(home, 'memo', 'media', '2026-11-26');
+  const mediaDir = join(home, 'forever', 'media', '2026-11-26');
   await mkdir(mediaDir, { recursive: true });
   const inside = join(mediaDir, 'ok.png');
   await writeFile(inside, 'png');
@@ -167,7 +167,7 @@ console.log('\n【2】出站图片白名单');
   await writeFile(inside2, 'jpg');
   // 注意：`root` 本身就在系统临时目录里，而临时目录是白名单之一 ——
   // 「越界」的例子必须放到家目录下才测得出来。
-  const outsideDir = await mkdtemp(join(homedir(), 'memo-guard-out-'));
+  const outsideDir = await mkdtemp(join(homedir(), 'forever-guard-out-'));
   const outside = join(outsideDir, 'outside-secret.png');
   await writeFile(outside, 'secret');
 

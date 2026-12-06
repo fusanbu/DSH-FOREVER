@@ -6,17 +6,17 @@
  *   1. 工坊的 HTTP 路由：列表 / 读全文 / 采纳 / 丢弃都通，写操作只认 POST；
  *   2. 丢弃不删文件、只改状态；采纳之后再采纳会被拒绝；
  *   3. `presenceLine` 按通道分开说：QQ 那一支绝不写「就在电脑前」；
- *   4. `/api/memo/overview` 的注入预览只渲染不记账（`{ track: false }`），丢行数是真的；
+ *   4. `/api/forever/overview` 的注入预览只渲染不记账（`{ track: false }`），丢行数是真的；
  *   5. 前端接线：QQ 页配置未到时不写设置、工坊卡片在梦境页、旧密码文案已清掉。
  */
 import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const root = await mkdtemp(join(tmpdir(), 'memo-polish-'));
+const root = await mkdtemp(join(tmpdir(), 'forever-polish-'));
 process.env.DSH_HOME = join(root, 'home');
 
-const { MemoStore } = await import('../lib/store.js');
+const { ForeverStore } = await import('../lib/store.js');
 const { registerRoutes } = await import('../lib/routes.js');
 const { DEFAULT_SETTINGS } = await import('../lib/model.js');
 const { proposeSkill, listProposals, readProposal, adoptProposal, rejectProposal } = await import('../lib/workshop.js');
@@ -34,8 +34,8 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const dataDir = join(root, 'memo');
-const store = await new MemoStore({ dir: dataDir, log: () => {} }).init();
+const dataDir = join(root, 'forever');
+const store = await new ForeverStore({ dir: dataDir, log: () => {} }).init();
 const settings = { ...DEFAULT_SETTINGS, dataDir };
 
 const handlers = new Map();
@@ -161,25 +161,25 @@ console.log('\n【2】技能工坊：采纳 → 写进 skills → 旧版备份')
 
 console.log('\n【3】工坊的 HTTP 路由：写操作只认 POST');
 {
-  const list = await request('/api/memo/workshop?status=proposed');
+  const list = await request('/api/forever/workshop?status=proposed');
   ok('GET 列表 200', list.status === 200 && Array.isArray(list.body.value?.proposals), `status=${list.status}`);
   ok('列表里还带着已装上的技能（面板要能对照）', Array.isArray(list.body.value?.skills));
 
   const made = await proposeSkill(settings, { name: '路由测试技能', body: '## 内容\n\n随便写点什么放在这里，长度要够二十个字符，否则提案会被拒。\n' });
-  const one = await request(`/api/memo/workshop?id=${encodeURIComponent(made.id)}`);
+  const one = await request(`/api/forever/workshop?id=${encodeURIComponent(made.id)}`);
   ok('GET 带 id 读全文 200', one.status === 200 && one.body.value?.body.includes('随便写'), `status=${one.status}`);
 
-  const getAdopt = await request('/api/memo/workshop/adopt', { method: 'GET' });
+  const getAdopt = await request('/api/forever/workshop/adopt', { method: 'GET' });
   ok('GET 采纳 405（防跨站图片标签误触）', getAdopt.status === 405, `status=${getAdopt.status}`);
 
-  const adopt = await request('/api/memo/workshop/adopt', { method: 'POST', body: { id: made.id } });
+  const adopt = await request('/api/forever/workshop/adopt', { method: 'POST', body: { id: made.id } });
   ok('POST 采纳 200', adopt.status === 200 && adopt.body.value?.ok === true, `status=${adopt.status}`);
   ok('采纳路由自己补了 confirm（人点过按钮就算确认）', Boolean(adopt.body.value?.file));
 
   const rejected = await proposeSkill(settings, { name: '路由丢弃技能', body: '## 内容\n\n这条待会要丢掉，先写够二十个字符，不然它根本不会被写成提案。\n' });
-  const getReject = await request('/api/memo/workshop/reject', { method: 'GET' });
+  const getReject = await request('/api/forever/workshop/reject', { method: 'GET' });
   ok('GET 丢弃 405', getReject.status === 405, `status=${getReject.status}`);
-  const reject = await request('/api/memo/workshop/reject', { method: 'POST', body: { id: rejected.id } });
+  const reject = await request('/api/forever/workshop/reject', { method: 'POST', body: { id: rejected.id } });
   ok('POST 丢弃 200', reject.status === 200 && reject.body.value?.ok === true, `status=${reject.status}`);
 }
 
@@ -205,7 +205,7 @@ console.log('\n【5】前端接线与文案');
   const routes = await readFile(new URL('../lib/routes.js', import.meta.url), 'utf8');
   const contract = await readFile(new URL('../lib/contract.js', import.meta.url), 'utf8');
 
-  ok('API 里挂了工坊地址', client.includes("workshop: 'api/memo/workshop'"));
+  ok('API 里挂了工坊地址', client.includes("workshop: 'api/forever/workshop'"));
   ok('梦境页有技能工坊卡', client.includes('技能工坊') && client.includes('function WorkshopCard'));
   ok('有采纳 / 丢弃两个动作', client.includes('采纳写入技能') && client.includes('settleSkill'));
   ok('有预览全文', client.includes('预览全文'));

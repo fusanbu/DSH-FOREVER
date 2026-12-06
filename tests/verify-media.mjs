@@ -89,7 +89,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 const base = `http://127.0.0.1:${port}`;
 
-const dataDir = await mkdtemp(join(tmpdir(), 'memo-media-'));
+const dataDir = await mkdtemp(join(tmpdir(), 'forever-media-'));
 const logs = [];
 const log = (m) => logs.push(m);
 

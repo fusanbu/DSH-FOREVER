@@ -98,7 +98,7 @@ FOREVER 的界面不是一套同质化后台表单，而是一个「**统一神�
 - **通用无衬线 `--font-sans`**：`'Inter','PingFang SC','Microsoft YaHei',system-ui,sans-serif`
 - **通用等宽 `--font-mono`**：`'SF Mono','JetBrains Mono','Fira Code',Consolas,monospace`
 - **舞台白名单专属字体**（仅限各自舞台使用）：
-  - 海马体手写体 `--font-hand`：`LXGW WenKai Local`（内置离线字体 `api/memo/assets/lxgw-wenkai.ttf`）→ `'LXGW WenKai','Kaiti SC','STKaiti','KaiTi','FangSong',serif`
+  - 海马体手写体 `--font-hand`：`LXGW WenKai Local`（内置离线字体 `api/forever/assets/lxgw-wenkai.ttf`）→ `'LXGW WenKai','Kaiti SC','STKaiti','KaiTi','FangSong',serif`
   - 梦境全屏转场：`'Songti SC','Noto Serif SC','STSong',Georgia,serif`
   - 白质星穹：`'Cinzel','Cormorant Garamond','Songti SC',serif` 与 `'Snell Roundhand','Sacramento','Brush Script MT',cursive`
 

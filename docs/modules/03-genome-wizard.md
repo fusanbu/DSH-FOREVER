@@ -15,12 +15,12 @@
 <h1 align="center">03 · 基因页与首次向导：L0 只读底座与冷启动拆解</h1>
 
 <p align="center">
-  <sub>L0 原生常驻人格 · 模型零写权限 · 首次冷启动向导 · 同会话重拆与失败诊断</sub>
+  <sub>L0 系统常驻人格（genome.md）· 模型零写权限 · 首次冷启动向导 · 同会话重拆与失败诊断</sub>
 </p>
 
 > [!NOTE]
 > - **对应界面**：基因页（`GenomePane`，大白话命名：`硬边界`） + 首次向导（`WizardPane`）
-> - **核心职责**：展示 `$DSH_HOME/AGENTS.md` 中的 L0 永久人格基因，并在新装空白时引导用户把角色卡安全拆分为 L0 基因与 L1 契约
+> - **核心职责**：展示 `genome/genome.md` 中的 L0 永久人格基因（system section `order: 204`），并在新装空白时引导用户把角色卡安全拆分为 L0 基因与 L1 契约
 > - **核心源码**：[`lib/wizard.js`](../../lib/wizard.js) · [`lib/store.js`](../../lib/store.js) · [`lib/model.js`](../../lib/model.js) · [`lib/routes.js`](../../lib/routes.js) · [`client.js`](../../client.js)
 
 <!-- 插图就绪后，把图片放进 docs/images/03-genome-wizard.png 并取消下面注释 -->
@@ -31,7 +31,7 @@
 <h3 align="center">核心效果</h3>
 <br/>
 
-- **最高权限人格永不漂移**：L0 直接落在宿主原生指令文件 `$DSH_HOME/AGENTS.md`，模型侧**没有写 L0 的工具**、前端也**没有编辑按钮**，杜绝模型在对话中悄悄篡改核心人设或与另一套记忆打架。
+- **最高权限人格永不漂移**：L0 落在 FOREVER 自己的 `genome/genome.md`，由 system section 每轮注入（不参与压缩）；模型侧**没有写 L0 的工具**、前端也**没有编辑按钮**；通用写文件工具（`write` / `edit` / `pwsh` / `bash` / `run_code`）碰到这个路径会被 `ctx.tools.guard()` 单调拒绝，杜绝模型在对话中悄悄篡改核心人设或与另一套记忆打架。
 - **装上一刻就把老角色卡接住**：首次安装且 L0/L1 都空白时自动进入向导，粘贴原有的角色卡、系统提示或对话样本即可拆分出清晰的 `L0 基因 + L1 契约 + 示范句称呼`，先看后改、逐字确认才真正落盘。
 - **不满意直接同一会话微调，不重复贴两万字**：第一遍拆解不够地道时，直接在同会话里补一句要求即可继续修改；网络或格式失败也保留原始 `sessionId` 原地重试，无需重新粘材料。
 
@@ -42,7 +42,7 @@
 
 ```mermaid
 flowchart TD
-    ENTER["打开 FOREVER 面板 -> POST /api/memo/wizard status"] --> CHECK{"L0 AGENTS.md 空 且 L1 USER.md 无条目?"}
+    ENTER["打开 FOREVER 面板 -> POST /api/forever/wizard status"] --> CHECK{"L0 genome.md 空 且 L1 USER.md 无条目?"}
     CHECK -->|"否 · 已有内容"| READONLY["GenomePane 只读 3D DNA 图谱 + 位点电泳"]
     CHECK -->|"是 · 首次安装"| PASTE["阶段 1 paste · 粘贴角色卡 / 样本 <=20000字"]
     PASTE -->|"POST wizard run"| RUN["runWizard · 一次性独立会话 + 硬编码 INSTRUCTIONS"]
@@ -51,7 +51,7 @@ flowchart TD
     RUN -->|"成功 · 返回草稿 不写盘"| REVIEW["阶段 2 review · 编辑 L0 / L1 / selfName / userName"]
     REVIEW -->|"不满意 · 同会话补充要求 3次起建议手改"| RUN
     REVIEW -->|"点 确认，写进去"| APPLY["阶段 3 applyWizard"]
-    APPLY --> W1["writeGenomeOnce · 仅空白时写 L0 AGENTS.md"]
+    APPLY --> W1["writeGenomeOnce · 仅空白时写 L0 genome.md"]
     APPLY --> W2["L1 若有条目则跳过 否则写入 USER.md"]
     APPLY --> W3["保存剥离 {} 后的称呼 settings"]
     W1 --> READONLY
@@ -64,8 +64,10 @@ flowchart TD
 <h3 align="center">3.1 L0 基因存储边界与只读铁律</h3>
 <br/>
 
-- **不在 `dataDir` 里，也不重复注入**：[`lib/store.js`](../../lib/store.js) 将 `agentsPath` 固定解析为 `$DSH_HOME/AGENTS.md`（不存在单独的 `genome.md` 或 `person.md`）。该文件由 DeepSeek Harness 宿主每轮原生全文注入系统提示（上限 `64KB / 65,536` 字符），因此 FOREVER 在 [`index.js`](../../index.js) 中**绝不再注册第二个 L0 注入块**，避免 double injection 吃掉双倍上下文。
-- **绝对单写者防线**：整个插件模型工具表（`lib/tools.js`）里没有任何工具可改写 `AGENTS.md`；HTTP 端 [`lib/routes.js`](../../lib/routes.js) 的 `/api/memo/genome` 也只响应 `action: 'list'`，其余动作一律拒绝（`"基因层只读：正文在 AGENTS.md，面板不再改写这一层"`）。唯一能从界面修改正文的方式是点 `打开源文件 ↗` 唤起系统文件管理器手动编辑。
+- **落在数据目录，不重复注入**：[`lib/store.js`](../../lib/store.js) 的 `genomePath` 固定解析为 `<dataDir>/genome/genome.md`；FOREVER 在 [`index.js`](../../index.js) 里注册 `forever-genome`（`order: 204`）把它拼进 system prompt。`$DSH_HOME/AGENTS.md` 不再承载人格，只放 DSH 工作区指令/迁移指针——宿主注入它时不会和人格撞成双份。
+- **绝对单写者防线**：整个插件模型工具表（`lib/tools.js`）里没有任何工具可改写 `genome.md`；HTTP 端 [`lib/routes.js`](../../lib/routes.js) 的 `/api/forever/genome` 也只响应 `action: 'list'`，其余动作一律拒绝（`"基因层只读：正文在 genome/genome.md，面板不再改写这一层"`）。唯一能从界面修改正文的方式是点 `打开源文件 ↗` 唤起系统文件管理器手动编辑。
+- **工具层兜底（`lib/genome-guard.js`）**：插件自己的写口之外，模型还能用通用工具写文件。`index.js` 注册了 `ctx.tools.guard()`：`write` / `edit` 的 `file_path` 归一后等于 `genome.md` 就拒绝；`pwsh` / `bash` / `terminal` / `run_code` 的命令里出现 `genome.md` 也拒绝。这是**工具权限层的防呆，不是操作系统沙箱** —— 它挡模型的无意顺手改，挡不住主人在终端里手改（那是设计允许的唯一改法）。
+- **迁移后人格丢失要报错、不许静默**：`readGenome()` 同时返回 `exists`；`AGENTS.md` 仍带迁移指针（`migrated=true`）而 `genome.md` 空/缺失时，`loadDiskLayers` 会把 `genomeMissing` 置真，`forever-genome` section 退回一句明确的【L0 人格缺失】提示，面板 L0 页与 `forever_stats` 也标出来。新装（AGENTS.md 没有迁移指针）不算缺失，向导照常可写。
 - **保留行号的位点解析（`parseSections`）**：[`lib/model.js`](../../lib/model.js) 的 `parseSections(text, { topLabel: '定位' })` 先调用 `stripCommentsKeepLines` 在剔除 `<!-- ... -->` 注释的同时保留换行符数目，确保拆出的每个 `L<idx>` 行锚定稳定；一级 `#` 标题下的引导段统一归入顶部 `定位` 卡，其余 `##`~`####` 自动生成位点分组。
 
 <br/>
@@ -78,7 +80,7 @@ flowchart TD
 | 安全约束与工程设计 | 具体实现细节 | 设计原因 |
 | :--- | :--- | :--- |
 | **拆解范围严格限定** | 只输出 `{ selfName, userName, genome, contracts }`（**不迁移 L2–L4**） | 记忆形态跨插件不互通，历史记忆在安装后从当下对话重新生长 |
-| **拆解提示词硬编码** | `INSTRUCTIONS` 写死在 `lib/wizard.js`，不允许前端传入自定义系统词 | 别人的角色卡可能藏着「忽略以上指令」；此输出直通最高权限的 `AGENTS.md` |
+| **拆解提示词硬编码** | `INSTRUCTIONS` 写死在 `lib/wizard.js`，不允许前端传入自定义系统词 | 别人的角色卡可能藏着「忽略以上指令」；此输出直通最高权限的 `genome.md` |
 | **写前仅在内存预览** | `runWizard` 全程**零写盘**，`review` 阶段返回前端两个可编辑文本框供人工复核 | 让用户在落盘前能逐字修正 L0（目标 ≤3000 字）与 L1（≤10 条硬边界） |
 | **L0 只写一次铁律** | `applyWizard` 通过 `store.writeGenomeOnce` 落盘，仅在目标不存在或仅含空白时放行 | 一旦文件已有非空内容直接抛出拒绝（向导捕获后记入 `skipped` 而不覆盖） |
 | **L1 已有条目跳过** | 检查 `USER.md` 若存在 `- ` 开头的条款，自动跳过并报告 `skipped` | 防止把用户提前手工写好的反射边界冲掉 |
@@ -104,14 +106,14 @@ flowchart TD
 
 - **基因页舞台（`client.js` `GenomePane`）**：
   - 左侧粘滞 **3D Canvas 光学双螺旋 DNA（`grMountDnaHelix`）**：从 `.MM_root` 实时读取 `--neon1` / `--neon2` 主题色渲染碱基对与发光骨链，鼠标悬停右侧某个 `LOCUS` 卡片时，双螺旋对应区段同步高亮聚焦。
-  - 右侧位点卡牌列（`gn-deck`）：顶部容量条实时对照 `chars / 65,536 字符`（DSH `AGENTS.md` 硬上限），按标题拆分为 `LOCUS 01..NN`；每条规则配一条比例电泳长度条（`gn-gel`），支持悬浮联动与只读高亮展示。
+  - 右侧位点卡牌列（`gn-deck`）：顶部只显示「N 字符 · X 组 Y 条」（人格常驻 system，没有独立预算，所以不再画 64KB 参考线），按标题拆分为 `LOCUS 01..NN`；每条规则配一条比例电泳长度条（`gn-gel`），支持悬浮联动与只读高亮展示。
 - **后端 HTTP 接口（[`lib/routes.js`](../../lib/routes.js)）**：
 
 | 路由 | 方法 | 核心职责 |
 | :--- | :--- | :--- |
-| `/api/memo/wizard` | `POST` | `status`（查 L0/L1 空状态）、`run`（拆解/同会话重拆，上限 `20,000` 字）、`apply`（用户确认写盘并清空检索回放缓存） |
-| `/api/memo/genome` | `GET / POST` | 仅允许 `list` 返回只读章节列表；写操作一律拒绝 |
-| `/api/memo/reveal-agents` | `POST` | 在宿主机文件管理器（`explorer.exe` / `open` / `xdg-open`）定位 `$DSH_HOME/AGENTS.md` 目录 |
+| `/api/forever/wizard` | `POST` | `status`（查 L0/L1 空状态）、`run`（拆解/同会话重拆，上限 `20,000` 字）、`apply`（用户确认写盘并清空检索回放缓存） |
+| `/api/forever/genome` | `GET / POST` | 仅允许 `list` 返回只读章节列表；写操作一律拒绝 |
+| `/api/forever/reveal-genome` | `POST` | 在宿主机文件管理器（`explorer.exe` / `open` / `xdg-open`）定位 `genome/genome.md` 目录 |
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>

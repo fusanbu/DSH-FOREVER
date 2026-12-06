@@ -16,9 +16,9 @@ import { mkdtemp, readFile, readdir, writeFile, rm, access } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.DSH_HOME = await mkdtemp(join(tmpdir(), 'memo-atomic-home-'));
+process.env.DSH_HOME = await mkdtemp(join(tmpdir(), 'forever-atomic-home-'));
 
-const { MemoStore, writeTextAtomic } = await import('../lib/store.js');
+const { ForeverStore, writeTextAtomic } = await import('../lib/store.js');
 const { registerRoutes } = await import('../lib/routes.js');
 const { createProposal } = await import('../lib/proposals.js');
 const { DEFAULT_SETTINGS } = await import('../lib/model.js');
@@ -43,8 +43,8 @@ const exists = async (p) => {
   }
 };
 
-const root = await mkdtemp(join(tmpdir(), 'memo-atomic-'));
-const store = await new MemoStore({ dir: join(root, 'db'), log: () => {} }).init();
+const root = await mkdtemp(join(tmpdir(), 'forever-atomic-'));
+const store = await new ForeverStore({ dir: join(root, 'db'), log: () => {} }).init();
 
 console.log('\n【1】原子写：并发下不产出坏 JSON、不留 .tmp');
 {
@@ -78,7 +78,7 @@ console.log('\n【2】withBeatLock：20 次读改写一更新都不丢');
   ok('串行锁下 energy 累加到 20', Number(s.energy) === 20, String(s.energy));
 
   // 反例：不加锁的 20 次并发，一定会丢更新（这条钉住「为什么必须有锁」）
-  const store2 = await new MemoStore({ dir: join(root, 'db2'), log: () => {} }).init();
+  const store2 = await new ForeverStore({ dir: join(root, 'db2'), log: () => {} }).init();
   await store2.writeBeat({ energy: 0 });
   await Promise.all(
     Array.from({ length: 20 }, async () => {
@@ -93,7 +93,7 @@ console.log('\n【2】withBeatLock：20 次读改写一更新都不丢');
 console.log('\n【3】坏 state.json：没有缓存就不许用零值覆盖');
 {
   const db = join(root, 'db3');
-  const bad = await new MemoStore({ dir: db, log: () => {} }).init();
+  const bad = await new ForeverStore({ dir: db, log: () => {} }).init();
   const file = bad.beatPath;
   const garbage = '{"energy": 88, "moodSlow": -7,  ← 被剪断的半截';
   await writeFile(file, garbage, 'utf8');
@@ -118,7 +118,7 @@ console.log('\n【3】坏 state.json：没有缓存就不许用零值覆盖');
 console.log('\n【4】坏 state.json + 有缓存：用缓存继续，下一笔写回自动修好');
 {
   const db = join(root, 'db4');
-  const s = await new MemoStore({ dir: db, log: () => {} }).init();
+  const s = await new ForeverStore({ dir: db, log: () => {} }).init();
   await s.writeBeat({ energy: 73, moodSlow: 12 });
   const good = await s.readBeat(); // 这一读把缓存填上
   await writeFile(s.beatPath, '{"energy": 73, "moodSlo', 'utf8');
@@ -133,7 +133,7 @@ console.log('\n【4】坏 state.json + 有缓存：用缓存继续，下一笔�
 console.log('\n【5】同一天二次归档同名档案：自动改名，不覆盖');
 {
   const db = join(root, 'db5');
-  const s = await new MemoStore({ dir: db, log: () => {} }).init();
+  const s = await new ForeverStore({ dir: db, log: () => {} }).init();
   await s.createDoc({ bucket: 'work', title: '同名', body: '第一版', triggers: ['同名'] });
   const first = await s.archiveDoc('work/同名.md');
   ok('第一次归档成功', first.ok === true, first.movedTo);
@@ -147,7 +147,7 @@ console.log('\n【5】同一天二次归档同名档案：自动改名，不覆�
 console.log('\n【6】delete-doc 的版本锚：档案被改过就返回 stale');
 {
   const db = join(root, 'db6');
-  const s = await new MemoStore({ dir: db, log: () => {} }).init();
+  const s = await new ForeverStore({ dir: db, log: () => {} }).init();
   const made = await s.createDoc({ bucket: 'work', title: '要删的', body: '旧正文', triggers: ['要删'] });
   const doc = await s.readDoc(made.rel);
   const anchor = Number(doc.meta.updatedAt);
@@ -183,7 +183,7 @@ console.log('\n【6】delete-doc 的版本锚：档案被改过就返回 stale')
     beat: null,
     vectorService: null,
   });
-  const handler = handlers.get('/api/memo/proposals/apply');
+  const handler = handlers.get('/api/forever/proposals/apply');
   ok('路由已注册', typeof handler === 'function');
   const res = {
     headersSent: false,
@@ -217,7 +217,7 @@ console.log('\n【6】delete-doc 的版本锚：档案被改过就返回 stale')
 console.log('\n【7】L4 并发建档：同名只会有一个 created，不会双写覆盖');
 {
   const db = join(root, 'db7');
-  const s = await new MemoStore({ dir: db, log: () => {} }).init();
+  const s = await new ForeverStore({ dir: db, log: () => {} }).init();
   const [a, b] = await Promise.all([
     s.createDoc({ bucket: 'work', title: '并发同名', body: '甲的正文' }),
     s.createDoc({ bucket: 'work', title: '并发同名', body: '乙的正文' }),
@@ -230,7 +230,7 @@ console.log('\n【7】L4 并发建档：同名只会有一个 created，不会�
 console.log('\n【8】L4 并发编辑：读-改-写要排队，版本锚要在锁里比');
 {
   const db = join(root, 'db8');
-  const s = await new MemoStore({ dir: db, log: () => {} }).init();
+  const s = await new ForeverStore({ dir: db, log: () => {} }).init();
   const made = await s.createDoc({ bucket: 'work', title: '并发改', body: 'base', description: 'D0' });
   await Promise.all([
     s.updateDoc(made.rel, { title: 'T1' }),
@@ -249,7 +249,7 @@ console.log('\n【8】L4 并发编辑：读-改-写要排队，版本锚要在�
 console.log('\n【9】L3 旧快照加固：不覆盖刚纠正的钩子');
 {
   const db = join(root, 'db9');
-  const s = await new MemoStore({ dir: db, log: () => {} }).init();
+  const s = await new ForeverStore({ dir: db, log: () => {} }).init();
   const id = 'e_stale01';
   await s.appendEpisode({ id, version: 1, at: Date.now(), hook: '原话', zone: 'present', day: '2026-12-05' });
   const snap = (await s.loadEpisodes()).episodes.find((e) => e.id === id);

@@ -14,7 +14,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { captureDraft, listDrafts, markDrafts } from '../lib/inbox.js';
 import { createProposal, getProposal, listProposals, settleProposal } from '../lib/proposals.js';
 import { DEFAULT_SETTINGS } from '../lib/model.js';
@@ -27,9 +27,9 @@ const ok = (n, c, e = '') => {
   else { fail += 1; console.log(`  ✗ ${n}${e ? `  ${e}` : ''}`); }
 };
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-proposals-'));
+const dir = await mkdtemp(join(tmpdir(), 'forever-proposals-'));
 const settings = { ...DEFAULT_SETTINGS, dataDir: dir };
-const store = await new MemoStore({ dir }).init();
+const store = await new ForeverStore({ dir }).init();
 
 console.log('\n【1】提案不能凭空建：必须挂草稿');
 const naked = await createProposal(settings, { title: '无来源', body: '正文' });
@@ -187,7 +187,7 @@ const defs = buildTools({
   getSettings: () => settings,
   saveSettings: async () => settings,
 });
-const dreamTool = defs.find((d) => d.name === 'memo_dream');
+const dreamTool = defs.find((d) => d.name === 'forever_dream');
 const mergeRes = await dreamTool.execute(
   {
     action: 'propose',

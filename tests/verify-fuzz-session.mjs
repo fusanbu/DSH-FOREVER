@@ -14,7 +14,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { buildTools } from '../lib/tools.js';
 import { SearchLedger } from '../lib/budget.js';
 import { DEFAULT_SETTINGS } from '../lib/model.js';
@@ -35,9 +35,9 @@ const ok = (name, cond, extra = '') => {
 };
 
 async function runCase({ hits }) {
-  const dir = await mkdtemp(join(tmpdir(), 'memo-fuzz-session-'));
+  const dir = await mkdtemp(join(tmpdir(), 'forever-fuzz-session-'));
   try {
-    const store = await new MemoStore({ dir, log: () => {} }).init();
+    const store = await new ForeverStore({ dir, log: () => {} }).init();
     const at = now - 50 * DAY;
     await store.appendEpisode({
       id: 'e_kfc01',
@@ -59,7 +59,7 @@ async function runCase({ hits }) {
       saveSettings: async (p) => p,
       ledger: new SearchLedger(),
     });
-    const search = tools.find((t) => t.name === 'memo_search');
+    const search = tools.find((t) => t.name === 'forever_search');
     const ask = async (sid, query) => {
       const v = await search.execute({ query, layers: ['l3'], limit: 5 }, { session: { id: sid } });
       return v.episodes?.[0] ?? null;

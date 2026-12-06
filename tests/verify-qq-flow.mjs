@@ -18,7 +18,7 @@ const { RoomKeeper } = await import('../lib/room.js');
 const { InboundDebouncer } = await import('../lib/chatty.js');
 const { ConversationBridge } = await import('../lib/conversation.js');
 const { buildTools } = await import('../lib/tools.js');
-const { MemoStore } = await import('../lib/store.js');
+const { ForeverStore } = await import('../lib/store.js');
 const { SearchLedger } = await import('../lib/budget.js');
 const { DEFAULT_SETTINGS } = await import('../lib/model.js');
 
@@ -34,7 +34,7 @@ const ok = (name, cond, extra = '') => {
   }
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const root = await mkdtemp(join(tmpdir(), 'memo-qqflow-'));
+const root = await mkdtemp(join(tmpdir(), 'forever-qqflow-'));
 
 console.log('\n【1】纯扫码登录：qqUin 为空也写 OneBot 配置（全局）');
 {
@@ -153,10 +153,10 @@ console.log('\n【3】每周整理：附旧会话摘录、提示词不再要 sta
   ok('基线之后 dueForTidy 有判据（不再是永远 false）', room2.dueForTidy(1000 + 8 * 24 * 3600 * 1000) === true);
 }
 
-console.log('\n【3b】memo_consolidate：没有钩子也能直接归档（每周整理那条路）');
+console.log('\n【3b】forever_consolidate：没有钩子也能直接归档（每周整理那条路）');
 {
   const dbDir = join(root, 'db-consolidate');
-  const store = await new MemoStore({ dir: dbDir, log: () => {} }).init();
+  const store = await new ForeverStore({ dir: dbDir, log: () => {} }).init();
   const settings = { ...DEFAULT_SETTINGS, dataDir: dbDir };
   const tools = buildTools({
     store: () => store,
@@ -164,7 +164,7 @@ console.log('\n【3b】memo_consolidate：没有钩子也能直接归档（每�
     saveSettings: async (p) => ({ ...settings, ...p }),
     ledger: new SearchLedger(),
   });
-  const tool = tools.find((t) => t.name === 'memo_consolidate');
+  const tool = tools.find((t) => t.name === 'forever_consolidate');
   ok('工具在', Boolean(tool));
   ok('schema 只强制 target（episodeId 变可选）', JSON.stringify(tool.parameters.required) === '["target"]');
 

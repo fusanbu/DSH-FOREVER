@@ -15,7 +15,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 
 let pass = 0;
 let fail = 0;
@@ -24,8 +24,8 @@ const ok = (n, c, e = '') => {
   else { fail += 1; console.log(`  ✗ ${n}${e ? `  ${e}` : ''}`); }
 };
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-bucket-guard-'));
-const store = await new MemoStore({ dir }).init();
+const dir = await mkdtemp(join(tmpdir(), 'forever-bucket-guard-'));
+const store = await new ForeverStore({ dir }).init();
 
 console.log('\n【1】嵌套子目录里的档案：不能连坐删除');
 await store.createBucket('试验桶');

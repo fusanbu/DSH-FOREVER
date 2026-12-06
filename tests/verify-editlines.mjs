@@ -12,7 +12,7 @@
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { contractItemsOf, parseSections } from '../lib/model.js';
 
 let pass = 0;
@@ -27,8 +27,8 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-lines-'));
-const store = await new MemoStore({ dir, log: () => {} }).init();
+const dir = await mkdtemp(join(tmpdir(), 'forever-lines-'));
+const store = await new ForeverStore({ dir, log: () => {} }).init();
 const userPath = join(dir, 'semantic', 'USER.md');
 const USER = [
   '# 契约',

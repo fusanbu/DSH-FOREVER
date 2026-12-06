@@ -6,7 +6,7 @@
  *   main               中间面板，按 key 挂
  *   settings.section   设置里的独立一节
  *
- * 只做渲染与动效，数据全部走 /api/memo/* 从宿主取。
+ * 只做渲染与动效，数据全部走 /api/forever/* 从宿主取。
  *
  * 关于动效的写法：这份界面里有三类动效，各自的宿主不同，别混：
  *   1. CSS keyframes —— 呼吸描边、轨道自转、心跳双峰、结果闪白。
@@ -71,34 +71,35 @@ window.__ModuleLoader__.load({
      * 子路径部署（如 /dsh/dsh/）时根绝对路径会逃出前缀，请求永远到不了插件路由。
      */
     const API = {
-      overview: 'api/memo/overview',
-      doc: 'api/memo/doc',
-      config: 'api/memo/config',
-      rebuild: 'api/memo/rebuild',
-      beat: 'api/memo/beat',
-      orphans: 'api/memo/orphans',
-      contract: 'api/memo/contract',
-      genome: 'api/memo/genome',
-      revealAgents: 'api/memo/reveal-agents',
-      bucket: 'api/memo/bucket',
-      triggers: 'api/memo/triggers',
-      inbox: 'api/memo/inbox',
-      proposals: 'api/memo/proposals',
-      wizard: 'api/memo/wizard',
-      health: 'api/memo/health',
-      vector: 'api/memo/vector',
-      vectorInstall: 'api/memo/vector/install',
-      vectorCancel: 'api/memo/vector/cancel',
-      vectorUninstall: 'api/memo/vector/uninstall',
-      vectorStop: 'api/memo/vector/stop',
+      overview: 'api/forever/overview',
+      doc: 'api/forever/doc',
+      config: 'api/forever/config',
+      rebuild: 'api/forever/rebuild',
+      beat: 'api/forever/beat',
+      orphans: 'api/forever/orphans',
+      contract: 'api/forever/contract',
+      genome: 'api/forever/genome',
+      revealAgents: 'api/forever/reveal-agents',
+      revealGenome: 'api/forever/reveal-genome',
+      bucket: 'api/forever/bucket',
+      triggers: 'api/forever/triggers',
+      inbox: 'api/forever/inbox',
+      proposals: 'api/forever/proposals',
+      wizard: 'api/forever/wizard',
+      health: 'api/forever/health',
+      vector: 'api/forever/vector',
+      vectorInstall: 'api/forever/vector/install',
+      vectorCancel: 'api/forever/vector/cancel',
+      vectorUninstall: 'api/forever/vector/uninstall',
+      vectorStop: 'api/forever/vector/stop',
       // 技能工坊（#27）：提案列表 / 读全文 / 采纳 / 丢弃。
-      workshop: 'api/memo/workshop',
+      workshop: 'api/forever/workshop',
       // 皮层原地管理（第 7 批 U6）：改正文 / 归档。两个都是写路由（只认 POST）。
-      docUpdate: 'api/memo/doc/update',
-      docArchive: 'api/memo/doc/archive',
+      docUpdate: 'api/forever/doc/update',
+      docArchive: 'api/forever/doc/archive',
     };
 
-    const PANEL_ID = 'memo';
+    const PANEL_ID = 'forever';
     const PANEL_ORDER = 32;
 
     // ── §1 深链：回合记忆栏 → 皮层档案 ─────────────────────────────────────
@@ -123,7 +124,7 @@ window.__ModuleLoader__.load({
         try {
           listener(rel2);
         } catch (err) {
-          console.warn('[memo] 深链监听失败', err);
+          console.warn('[forever] 深链监听失败', err);
         }
       }
     }
@@ -136,7 +137,7 @@ window.__ModuleLoader__.load({
         try {
           listener(rel);
         } catch (err) {
-          console.warn('[memo] 深链补发失败', err);
+          console.warn('[forever] 深链补发失败', err);
         }
       }
       return () => {
@@ -156,15 +157,15 @@ window.__ModuleLoader__.load({
           return true;
         }
       } catch (err) {
-        console.warn('[memo] 跳会话失败', err);
+        console.warn('[forever] 跳会话失败', err);
       }
       return false;
     }
-    function selectMemoPanel() {
+    function selectForeverPanel() {
       try {
         layoutService?.selectPanel?.(PANEL_ID);
       } catch (err) {
-        console.warn('[memo] 切面板失败', err);
+        console.warn('[forever] 切面板失败', err);
       }
     }
 
@@ -350,7 +351,16 @@ window.__ModuleLoader__.load({
     // 去读一次设置文件。读不到 / 存不下都只是「这一帧用默认」，不拦任何事；
     // 并且存进去的值必须在这 6 套里，否则宁可用默认 —— 别让一个坏值把
     // data-theme 变成不存在的皮肤（所有变量都会失效）。
-    const THEME_CACHE_KEY = 'memo.theme';
+    // Carry over existing FOREVER desktop preferences on the first run after the rename.
+    try {
+      for (const suffix of ['theme', 'beat.on']) {
+        const key = 'forever.' + suffix;
+        if (localStorage.getItem(key) !== null) continue;
+        const previous = localStorage.getItem('memo.' + suffix);
+        if (previous !== null) localStorage.setItem(key, previous);
+      }
+    } catch { /* Storage can be unavailable in embedded clients. */ }
+    const THEME_CACHE_KEY = 'forever.theme';
     function readCachedTheme() {
       try {
         const v = localStorage.getItem(THEME_CACHE_KEY);
@@ -2624,8 +2634,6 @@ window.__ModuleLoader__.load({
   padding:2px 8px;border-radius:var(--r-xs);background:color-mix(in srgb,var(--text) 5%,transparent);
 }
 .gn-capWrap{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim)}
-.gn-capTrack{width:72px;height:4px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden}
-.gn-capTrack>i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--neon1),var(--neon2))}
 .gn-sealRight{display:flex;align-items:center;gap:10px;margin-left:auto}
 .MM_btn.gn-openBtn{padding:5px 12px;font-size:12px}
 
@@ -2718,6 +2726,10 @@ window.__ModuleLoader__.load({
 .gn-item:hover .gn-itemChars,.gn-item[data-hot="1"] .gn-itemChars{opacity:.82}
 
 /* ===== 反射 (L1) · 契约承载尺 + 神经光缆弦 ===== */
+.rf-agentsGlobal{margin-top:4px;padding:16px 20px;border-radius:var(--r-lg);background:var(--panel);border:1px dashed color-mix(in srgb,var(--warn) 55%,var(--edge));display:flex;flex-direction:column;gap:10px}
+.rf-agentsBody{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+.rf-agentsLine{margin:0;font-size:13px;line-height:1.7;color:var(--text-dim);white-space:pre-wrap;word-break:break-word}
+.rf-agentsFoot{font-size:11px;color:var(--text-mute);line-height:1.6;margin:0}
 .rf-root{display:flex;flex-direction:column;gap:20px}
 .rf-gauge{
   padding:16px 20px 18px;border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--edge);
@@ -2846,7 +2858,7 @@ window.__ModuleLoader__.load({
     const HIPPO_CSS = `
 @font-face{
   font-family:"LXGW WenKai Local";
-  src:url("api/memo/assets/lxgw-wenkai.ttf") format("truetype");
+  src:url("api/forever/assets/lxgw-wenkai.ttf") format("truetype");
   font-weight:400;font-style:normal;font-display:swap;
 }
 .hp-root{
@@ -3874,7 +3886,7 @@ window.__ModuleLoader__.load({
      * 首次向导。
      *
      * 只在 L0 与 L1 **都还是空**的时候出现 —— 已经写过的用户看不到它。
-     * 理由不是「藏起来好看」：向导会往 AGENTS.md 写 L0，而 L0 只有空白时才允许写。
+     * 理由不是「藏起来好看」：向导会往 genome.md 写 L0，而 L0 只有空白时才允许写。
      * 让老用户看见一个点了必然失败的按钮，比不给他看更糟。
      *
      * 三步：粘贴素材 → 模型拆解 → 用户逐字看过再确认。
@@ -3965,7 +3977,7 @@ window.__ModuleLoader__.load({
             h(
               'p',
               { className: 'MM_panelNote' },
-              '把你现在用的人格设定粘进来 —— 角色卡、系统提示词、AGENTS.md 正文都行，带几段对话样本更好。',
+              '把你现在用的人格设定粘进来 —— 角色卡、系统提示词、旧 AGENTS.md 里的人格正文都行，带几段对话样本更好。',
             ),
             h(
               'p',
@@ -4040,7 +4052,7 @@ window.__ModuleLoader__.load({
               '这两个名字只影响「写入契约」那段示范句的口吻，不定义人格 —— 人格在上面那块 L0 里。',
             ),
             label(
-              `L0 基因（${genome.length} 字符 · 写进 AGENTS.md，之后只能手改）`,
+              `L0 基因（${genome.length} 字符 · 写进 genome.md，之后只能手改）`,
               h('textarea', {
                 className: 'MM_textarea',
                 rows: 14,
@@ -4111,7 +4123,7 @@ window.__ModuleLoader__.load({
               h(
                 'span',
                 { className: 'MM_panelNote' },
-                '写完 L0 就不能再从这里改了，要改直接编辑 AGENTS.md。',
+                '写完 L0 就不能再从这里改了，要改直接编辑 genome.md。',
               ),
             ),
           ),
@@ -4126,7 +4138,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'MM_panel' },
-          h('p', { className: 'MM_panelNote' }, receipt?.genome ? 'L0 基因已写入 AGENTS.md。' : 'L0 没有写入。'),
+          h('p', { className: 'MM_panelNote' }, receipt?.genome ? 'L0 基因已写入 genome.md。' : 'L0 没有写入。'),
           h('p', { className: 'MM_panelNote' }, receipt?.contracts ? 'L1 契约已写入。' : 'L1 没有写入。'),
           skipped.length > 0
             ? h(
@@ -4147,7 +4159,7 @@ window.__ModuleLoader__.load({
     // ── §10 健康 ──────────────────────────────────────────────────────────
     //
     // 免疫系统全指标工作台：沿用 FOREVER 原生壳层（顶栏 / 导航 / ModuleHead / .MM_panel），
-    // 数据全部经 /api/memo/health 只读汇总，7 大检测器 + 已过时取代链全量实时计算，不耗 AI token。
+    // 数据全部经 /api/forever/health 只读汇总，7 大检测器 + 已过时取代链全量实时计算，不耗 AI token。
     function HealthPane() {
       const [view, setView] = useState(null);
       const [days, setDays] = useState(14);
@@ -6297,7 +6309,6 @@ window.__ModuleLoader__.load({
       const sections = g.sections ?? [];
       const totalItems = sections.reduce((sum, sec) => sum + (sec.items?.length ?? 0), 0);
       const chars = Number(g.chars) || 0;
-      const pct = chars === 0 ? 0 : Math.max(1.2, Math.min(100, (chars / 65536) * 100));
       const paneRef = React.useRef(null);
       const canvasRef = React.useRef(null);
       const dnaCtrlRef = React.useRef(null);
@@ -6317,7 +6328,7 @@ window.__ModuleLoader__.load({
         };
       }, [rootRef]);
 
-      const geneTip = '基因层全文注入，不截断不压缩，保持置顶。建议填写「我是谁、性格天性与不变的设定」。\n（注1：内容读取自根目录 AGENTS.md，插件内只读防呆不可直接改写，需要改动时点右侧「打开源文件」前往手改即可。）\n（注2：DeepSeek Harness 对 baseline 指令设有 64KB 上限，AGENTS.md 属于这一层，通常篇幅下无需担心溢出。）';
+      const geneTip = '基因层全文注入 system，不截断不压缩，保持置顶。建议填写「我是谁、性格天性与不变的设定」。\n（注1：内容读取自 genome/genome.md，插件内只读防呆不可直接改写，需要改动时点右侧「打开源文件」前往手改即可。）\n（注2：这是 FOREVER 自己的 system section（order 204），不占 DSH baseline 指令的 64KB 预算。）';
       const folderSvg = h(
         'svg',
         { viewBox: '0 0 16 16', width: 13, height: 13, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round', style: { marginRight: 6, verticalAlign: '-2px' }, 'aria-hidden': 'true' },
@@ -6332,6 +6343,13 @@ window.__ModuleLoader__.load({
         { ref: paneRef, className: 'gn-root', ...tipProps },
         h(ModuleHead, { name: 'gene', tag: 'MODULE', title: '基因' }),
         error ? h('div', { className: 'MM_errBox' }, error) : null,
+        g.missing
+          ? h(
+              'div',
+              { className: 'MM_errBox' },
+              `genome.md 不存在或为空，但 AGENTS.md 里还留着迁移指针 —— 人格文件丢了。请检查 ${g.path}。`,
+            )
+          : null,
         h(
           'div',
           { className: 'gn-atlas' },
@@ -6353,12 +6371,11 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'gn-sealLeft' },
-                h('span', { className: 'gn-sealMeta' }, '全文永驻 · 零截断 · 定义「我是谁与天性」', h('span', { className: 'gn-fileMono' }, 'AGENTS.md')),
+                h('span', { className: 'gn-sealMeta' }, '系统提示词常驻 · 每轮一次 · 定义「我是谁与天性」', h('span', { className: 'gn-fileMono' }, 'genome.md')),
                 h(
                   'span',
-                  { className: 'gn-capWrap', title: 'DeepSeek Harness 对 baseline 指令设有 64KB 上限' },
-                  h('span', { className: 'gn-capTrack' }, h('i', { style: { width: `${pct.toFixed(1)}%` } })),
-                  h('span', null, `${chars.toLocaleString()} / 65,536 字符 · ${sections.length} 位点 / ${totalItems} 条`),
+                  { className: 'gn-capWrap' },
+                  h('span', null, `${chars.toLocaleString()} 字符 · ${sections.length} 组 ${totalItems} 条`),
                 ),
               ),
               h(
@@ -6372,7 +6389,7 @@ window.__ModuleLoader__.load({
                     disabled: busy,
                     onClick: async () => {
                       try {
-                        await call(API.revealAgents, {});
+                        await call(API.revealGenome, {});
                       } catch {
                         /* 打不开壳不影响看内容 */
                       }
@@ -6476,6 +6493,9 @@ window.__ModuleLoader__.load({
       const items = data.contract?.items ?? [];
       const sections = data.contract?.sections ?? [];
       const chars = Number(data.contract?.chars) || 0;
+      const agentsGlobal = data.agentsGlobal ?? {};
+      const agentsText = String(agentsGlobal.text ?? '');
+      const agentsVisible = agentsText.trim() !== '' && agentsGlobal.isPointer !== true;
       const budget = Number(data.settings?.contractBudget) || 1200;
       const [adding, setAdding] = React.useState(false);
       const [draft, setDraft] = React.useState('');
@@ -6525,7 +6545,7 @@ window.__ModuleLoader__.load({
         : zone === 'warn'
           ? '警惕偏好混入 · 请审视每一条的代价'
           : '接近截断阈值 · 溢出条款将被静默丢弃';
-      const reflexTip = '这里放的是【契约】：该做的和不该做的都能写，核心门槛是「跨所有功能成立」且「说得清不这么做的具体代价」。\n说不清代价的只是说话风格/偏好，请放回 L0 基因（AGENTS.md）；写得成硬检查的请放进代码逻辑。整层每轮必注，保持短而硬。';
+      const reflexTip = '这里放的是【契约】：该做的和不该做的都能写，核心门槛是「跨所有功能成立」且「说得清不这么做的具体代价」。\n说不清代价的只是说话风格/偏好，请放回 L0 基因（genome.md）；写得成硬检查的请放进代码逻辑。整层每轮必注，保持短而硬。';
 
       const renderGroups = () => {
         if (sections.length === 0 && items.length === 0) {
@@ -6652,6 +6672,32 @@ window.__ModuleLoader__.load({
                 ),
           );
         });
+      };
+
+      const renderAgentsGlobal = () => {
+        if (!agentsVisible) return null;
+        const lines = agentsText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        return h(
+          'section',
+          { className: 'rf-agentsGlobal', 'aria-label': '全局 AGENTS.md 只读来源' },
+          h(
+            'div',
+            { className: 'rf-gaugeTop' },
+            h(
+              'div',
+              { className: 'rf-gaugeLeft' },
+              h('span', { className: 'gn-fileMono' }, 'AGENTS.md'),
+              h('span', { style: { fontSize: 13, fontWeight: 600 } }, '来自 DSH 全局指令 · 只读'),
+            ),
+            h(
+              'div',
+              { className: 'rf-gaugeRight' },
+              h('span', { style: { fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-dim)' } }, `${agentsText.length} 字符 · 未纳入 L1`),
+            ),
+          ),
+          h('div', { className: 'rf-agentsBody' }, lines.map((line, i) => h('p', { key: i, className: 'rf-agentsLine' }, grRenderRich(line, false)))),
+          h('p', { className: 'rf-agentsFoot' }, '它由 DSH 的全局 AGENTS.md 注入（user 消息，会被压缩）。要让它进 L1，请用 forever_contract 写一条；这里只读。'),
+        );
       };
 
       const checkItems = [
@@ -6802,6 +6848,7 @@ window.__ModuleLoader__.load({
                 )
               : null,
             renderGroups(),
+            renderAgentsGlobal(),
           ),
         ),
         tipPop,
@@ -12954,7 +13001,7 @@ function EpisodePane({ data }) {
      * 皮层页（模块 06 · 定稿壳层）。
      *
      * ── 它和以前那一版是什么关系 ──
-     * 数据、路由、写盘一个字没动：列表/预览/保存/归档走的还是同一套 /api/memo/*。
+     * 数据、路由、写盘一个字没动：列表/预览/保存/归档走的还是同一套 /api/forever/*。
      * 换掉的只是「壳」：一份完整的视觉与交互层（左栏门牌 + 常驻激活痕迹、
      * 1px 一体化无缝轮廓、1.5× 底部切片叠边、可点的皮层大纲标尺、
      * 右上角 1.8× 黏菌神经元网络、正文顶部的白质索引词跨页跳转）。
@@ -13772,7 +13819,7 @@ function EpisodePane({ data }) {
         const v = Number(beat.hr);
         if (Number.isFinite(v) && v > 0) realHrRef.current = v;
         // 这里是**显示层的假 HRV**，只影响面板上那个数字。
-        // 绝对不要挪进 heartSnapshot —— 那会把假波动带进注入文本和 memo_beat status，
+        // 绝对不要挪进 heartSnapshot —— 那会把假波动带进注入文本和 forever_beat status，
         // 注入里说「心跳 142」而真实是 139，那才是真的假。
         const activeNow = beat.phase !== 'asleep';
         asleepRef.current = !activeNow;
@@ -14606,17 +14653,17 @@ function EpisodePane({ data }) {
      *   4. 出事了看哪     → 日志尾巴
      */
     const QQ_API = {
-      status: 'api/memo/qq/status',
-      install: 'api/memo/qq/install',
-      update: 'api/memo/qq/update',
-      check: 'api/memo/qq/check',
-      start: 'api/memo/qq/start',
-      stop: 'api/memo/qq/stop',
-      restart: 'api/memo/qq/restart',
-      apply: 'api/memo/qq/apply',
-      qrcode: 'api/memo/qq/qrcode',
-      logs: 'api/memo/qq/logs',
-      tidy: 'api/memo/qq/tidy',
+      status: 'api/forever/qq/status',
+      install: 'api/forever/qq/install',
+      update: 'api/forever/qq/update',
+      check: 'api/forever/qq/check',
+      start: 'api/forever/qq/start',
+      stop: 'api/forever/qq/stop',
+      restart: 'api/forever/qq/restart',
+      apply: 'api/forever/qq/apply',
+      qrcode: 'api/forever/qq/qrcode',
+      logs: 'api/forever/qq/logs',
+      tidy: 'api/forever/qq/tidy',
     };
 
     /** 统一的调用：永远返回 {ok, value|error}，不抛。 */
@@ -14645,7 +14692,7 @@ function EpisodePane({ data }) {
     };
 
     /**
-     * 从 `/api/memo/qq/status` 的返回里算出登录态。
+     * 从 `/api/forever/qq/status` 的返回里算出登录态。
      *
      * **面板状态条和侧栏那颗小灯都用它** —— 两边各写一份判断，迟早会出现
      * 一个说在线、一个说离线。用户要的是「一眼看出在不在线」，
@@ -14741,7 +14788,7 @@ function EpisodePane({ data }) {
       /**
        * 配置到底到了没有（#25）。
        *
-       * `settings === null` 是「面板刚挂上、`GET /api/memo/config` 还在路上」，
+       * `settings === null` 是「面板刚挂上、`GET /api/forever/config` 还在路上」，
        * **不是**「配置是空的」。两者混在一起就出过事：
        * 输入框按空值初始化 → 配置还没到、主人点了一下输入框就 blur →
        * `onBlur` 把 `qqAllowList: []` 存回去，白名单当场被清空。
@@ -17129,7 +17176,7 @@ function EpisodePane({ data }) {
             /**
              * 主题与启动键款式也在这一个回包里取（2026-11-26 #25）。
              *
-             * 原来另一个 effect 又打了一次 `api/memo/config` GET，只为了读这两个字段 ——
+             * 原来另一个 effect 又打了一次 `api/forever/config` GET，只为了读这两个字段 ——
              * 面板一挂上就是两次全量配置请求。合并之后：一处请求、一处赋初值，
              * 而且「主题」和「抽屉里那些开关」不会再出现一个先到一个后到的不一致。
              */
@@ -17154,7 +17201,7 @@ function EpisodePane({ data }) {
 
       // 向导要不要出现：由宿主判断「L0 和 L1 是不是都还空着」。
       // **不能靠前端猜**（data.genome.chars === 0 之类）—— 那会把「用户手动清空
-      // 了 AGENTS.md」也当成新装，然后向导就能再写一次 L0。
+      // 了 genome.md」也当成新装，然后向导就能再写一次 L0。
       const [wizardState, setWizardState] = useState(null);
       const reloadWizard = useCallback(async () => {
         try {
@@ -17202,7 +17249,7 @@ function EpisodePane({ data }) {
       // 那是渲染期副作用，首帧画出来的一定是关，要等一次额外 render 才对。
       const savedBeat = useMemo(() => {
         try {
-          const raw = localStorage.getItem('memo.beat.on');
+          const raw = localStorage.getItem('forever.beat.on');
           if (!raw) return { on: false, at: 0 };
           const v = JSON.parse(raw);
           if (!v?.on) return { on: false, at: 0 };
@@ -17238,7 +17285,7 @@ function EpisodePane({ data }) {
         setActiveBeatRaw(on);
         setBeatOnAt(at);
         try {
-          localStorage.setItem('memo.beat.on', JSON.stringify({ on: !!on, at }));
+          localStorage.setItem('forever.beat.on', JSON.stringify({ on: !!on, at }));
         } catch {
           /* 存不下就只在这次会话生效，不该因此打断交互 */
         }
@@ -17298,7 +17345,7 @@ function EpisodePane({ data }) {
           setActiveBeatRaw(on);
           setBeatOnAt(at);
           try {
-            localStorage.setItem('memo.beat.on', JSON.stringify({ on, at }));
+            localStorage.setItem('forever.beat.on', JSON.stringify({ on, at }));
           } catch {
             /* 存不下就算了 */
           }
@@ -17310,7 +17357,7 @@ function EpisodePane({ data }) {
           const at = Date.now();
           setBeatOnAt(at);
           try {
-            localStorage.setItem('memo.beat.on', JSON.stringify({ on: true, at }));
+            localStorage.setItem('forever.beat.on', JSON.stringify({ on: true, at }));
           } catch {
             /* 存不下就算了 */
           }
@@ -17600,7 +17647,7 @@ function EpisodePane({ data }) {
         'div',
         {
           className: 'MM_root',
-          'data-dsh-plugin': 'memo',
+          'data-dsh-plugin': 'forever',
           'data-theme': theme,
           'data-active': activeBeat ? '1' : '0',
           'data-shy': shy ? '1' : '0',
@@ -18325,7 +18372,7 @@ function EpisodePane({ data }) {
 
           h('div', { className: 'MM_panel' },
             h('h4', { style: { fontSize: 10, letterSpacing: 3, color: 'var(--text-mute)', margin: '0 0 8px' } }, '存储'),
-            h(Field, { label: '数据目录', hint: '留空 = 用默认（~/.dsh/memo）。子结构写死，改根会整体搬家。' },
+            h(Field, { label: '数据目录', hint: '留空 = 用默认（~/.dsh/forever）。子结构写死，改根会整体搬家。' },
               h('input', {
                 type: 'text',
                 className: 'MM_input',
@@ -18348,7 +18395,7 @@ function EpisodePane({ data }) {
             h('h4', { style: { fontSize: 10, letterSpacing: 3, color: 'var(--text-mute)', margin: '0 0 8px' } }, '检索'),
             h(Field, {
               label: '一轮检索上限（次）',
-              hint: '每一轮最多查几次 memo_search（你发一句话算一轮，轮次换了就重新给满 3 次）。0 = 不限。超了会明确说「没查」，不会假装「没有」。',
+              hint: '每一轮最多查几次 forever_search（你发一句话算一轮，轮次换了就重新给满 3 次）。0 = 不限。超了会明确说「没查」，不会假装「没有」。',
             },
               h(Num, { value: form.searchRoundCap, onChange: set('searchRoundCap'), min: 0, max: 50 })),
             h(Field, {
@@ -18511,7 +18558,7 @@ function EpisodePane({ data }) {
                         h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
                           h('input', {
                             type: 'radio',
-                            name: 'memo-vector-variant',
+                            name: 'forever-vector-variant',
                             checked: deployVariant === v.id,
                             onChange: () => setDeployVariant(v.id),
                           }),
@@ -18808,9 +18855,9 @@ function EpisodePane({ data }) {
      *
      * ── 数据从哪来 ──
      *
-     * 宿主侧 `memo_search` / `memo_read` / `memo_encode` / `memo_consolidate` /
-     * `memo_habit` 每调一次，就往会话账本里记一条回执（`lib/budget.js` 的 `note()`）。
-     * 这里用 `fetch` 拉 `/api/memo/activity` —— 不走 `connection.rpc`，
+     * 宿主侧 `forever_search` / `forever_read` / `forever_encode` / `forever_consolidate` /
+     * `forever_habit` 每调一次，就往会话账本里记一条回执（`lib/budget.js` 的 `note()`）。
+     * 这里用 `fetch` 拉 `/api/forever/activity` —— 不走 `connection.rpc`，
      * 因为 `connection` 在 FOREVER 里是可选服务（见 index.js 的 inject 说明）。
      *
      * ── 为什么按「会话」不按「轮次」──
@@ -18819,7 +18866,7 @@ function EpisodePane({ data }) {
      * 与其猜一个可能对不上的映射，不如只显示「本轮开始之后」的写入，
      * 用 `turn` 上的时间戳做分界 —— 对不上最多多显示几条，不会显示错。
      */
-    const ACTIVITY = 'api/memo/activity';
+    const ACTIVITY = 'api/forever/activity';
     const KIND_LABEL = {
       // 2026-11-05 改的词：原来「检索/读过/编码/巩固/契约」太技术，
       // 而且「巩固」在代码里还有第二个意思（钩子被读到后强度上升），容易混。
@@ -19023,7 +19070,7 @@ function EpisodePane({ data }) {
                           className: it.rel ? 'MM_tailRow MM_tailRowLink' : 'MM_tailRow',
                           style: { cursor: it.rel ? 'pointer' : undefined, opacity: used ? 1 : 0.55 },
                           title: it.rel ? `打开 ${it.rel}` : undefined,
-                          onClick: it.rel ? () => { selectMemoPanel(); requestDoc(it.rel); } : undefined,
+                          onClick: it.rel ? () => { selectForeverPanel(); requestDoc(it.rel); } : undefined,
                         },
                         h(
                           'span',
@@ -19040,7 +19087,7 @@ function EpisodePane({ data }) {
                 : events.map((e, i) => {
                     const linkable = typeof e.rel === 'string' && e.rel !== '';
                     const jump = () => {
-                      selectMemoPanel();
+                      selectForeverPanel();
                       requestDoc(e.rel);
                     };
                     return h(
@@ -19126,7 +19173,7 @@ function EpisodePane({ data }) {
         );
       } catch (err) {
         // 宿主没有这个槽位时安静地不做 —— 面板照常工作，只是少了那一行。
-        console.warn('[memo] 回合记忆栏没能挂上', err);
+        console.warn('[forever] 回合记忆栏没能挂上', err);
         return () => {};
       }
     }
@@ -19182,7 +19229,7 @@ function EpisodePane({ data }) {
           ctx.slots.register(
             {
               name: 'settings.section',
-              id: 'memo',
+              id: 'forever',
               order: 34,
               label: () => tt('settings.title'),
             },
@@ -19197,7 +19244,7 @@ function EpisodePane({ data }) {
     // ── §20 皮层 06：定稿壳层引擎（搬自交付包 06 的 src/data.js + src/cortex.js） ──
     //
     // 视觉与交互 1:1，接入契约改了三处（都记在 build-06/patch-js.mjs 的注释里）：
-    //   1. 正文按需读：列表只带元信息，选中那一刻才拉 /api/memo/doc；
+    //   1. 正文按需读：列表只带元信息，选中那一刻才拉 /api/forever/doc；
     //   2. 没有触发词的档案说实话，不再伪造「记忆检索」；
     //   3. 多出 selectRel / refreshDoc / onSelect 三个口子，给深链与原地改档用。
     (function installCortex06() {
@@ -19698,7 +19745,7 @@ window.CORTEX.mount = function (root, DATA, API = {}) {
     return null;
   }
 
-  /** 正文按需读：列表里只有元信息，正文在选中那一刻才从 /api/memo/doc 拉。 */
+  /** 正文按需读：列表里只有元信息，正文在选中那一刻才从 /api/forever/doc 拉。 */
   function paintBody(it, g, path, trigs) {
     const seq = ++bodySeq;
     const sync = resolveBodyHtml(it, g, path, trigs);
@@ -20358,21 +20405,21 @@ window.CORTEX.mount = function (root, DATA, API = {}) {
       inject: ['slots', 'locale'],
       apply(ctx) {
         try {
-          ctx.effect(() => installStyles(), 'memo: styles');
+          ctx.effect(() => installStyles(), 'forever: styles');
         } catch (err) {
-          console.warn('[memo] 样式注入失败', err);
+          console.warn('[forever] 样式注入失败', err);
         }
 
         try {
           if (ctx.locale?.register) {
             ctx.effect(
               () => ctx.locale.register(NS, { zh: ZH, en: FALLBACK }),
-              'memo: dictionaries',
+              'forever: dictionaries',
             );
           }
           if (ctx.locale?.bind) translate = ctx.locale.bind(NS);
         } catch (err) {
-          console.warn('[memo] locale 注册失败，用内置中文兜底', err);
+          console.warn('[forever] locale 注册失败，用内置中文兜底', err);
         }
 
         // layout 是「从回合栏切回 FOREVER 面板」要用的服务。
@@ -20384,7 +20431,7 @@ window.CORTEX.mount = function (root, DATA, API = {}) {
             });
           }
         } catch (err) {
-          console.warn('[memo] layout 注入失败（回合栏跳转将不可用）', err);
+          console.warn('[forever] layout 注入失败（回合栏跳转将不可用）', err);
         }
 
         // 桌面通知点击 → 跳到她说话的那个会话。
@@ -20398,24 +20445,24 @@ window.CORTEX.mount = function (root, DATA, API = {}) {
             uiWorkspaceService = ctx.get?.('uiWorkspace') ?? null;
           }
         } catch (err) {
-          console.warn('[memo] uiWorkspace 注入失败（通知点击只聚焦窗口）', err);
+          console.warn('[forever] uiWorkspace 注入失败（通知点击只聚焦窗口）', err);
         }
 
         const disposers = [];
         try {
           disposers.push(registerPanel(ctx));
         } catch (err) {
-          console.warn('[memo] 主面板注册失败', err);
+          console.warn('[forever] 主面板注册失败', err);
         }
         try {
           disposers.push(registerTurnTail(ctx));
         } catch (err) {
-          console.warn('[memo] 回合记忆栏注册失败', err);
+          console.warn('[forever] 回合记忆栏注册失败', err);
         }
         try {
           disposers.push(registerSettings(ctx));
         } catch (err) {
-          console.warn('[memo] 设置页注册失败', err);
+          console.warn('[forever] 设置页注册失败', err);
         }
         return () => {
           for (const dispose of disposers.splice(0)) {

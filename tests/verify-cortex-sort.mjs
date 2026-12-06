@@ -105,7 +105,7 @@ const React = {
   useEffect: (fn) => { pendingEffects.push(fn); },
   useLayoutEffect: (fn) => { pendingEffects.push(fn); },
   Fragment: 'fragment',
-  memo: (c) => c,
+  forever: (c) => c,
   forwardRef: (c) => c,
 };
 globalThis.React = React;

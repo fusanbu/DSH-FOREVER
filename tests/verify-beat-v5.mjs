@@ -32,7 +32,7 @@ import {
   composeImpulse,
 } from '../lib/heart.js';
 import { shouldAskSleep, settleWake, rollDrowsySleep, sleepHoursFor, planGoodnightSleep, pendingSleepDue, isGoodnight } from '../lib/heartbeat.js';
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 
 let pass = 0;
 let fail = 0;
@@ -459,13 +459,13 @@ section('11 · 迁移：旧 state 不能丢');
     phase: 'awake',
     updatedAt: T0,
   };
-  const migrated = MemoStore.migrateBeatV2({ ...MemoStore.beatDefaults(), ...old }, old);
+  const migrated = ForeverStore.migrateBeatV2({ ...ForeverStore.beatDefaults(), ...old }, old);
   ok('迁移补出 tension', migrated.tension === 0.3);
   ok('迁移把旧 mood 同时写进两条轴（不折半，避免心情腰斩）', migrated.moodFast === 60 && migrated.moodSlow === 60);
   ok('迁移保留 awaiting 语义', migrated.awaiting === T0 - 5 * MIN);
   ok('迁移记下「他最后说话」的时刻', migrated.lastPartnerAt === T0 - 30 * MIN);
   // 再跑一次应该原样返回（幂等）
-  const again = MemoStore.migrateBeatV2(migrated, migrated);
+  const again = ForeverStore.migrateBeatV2(migrated, migrated);
   ok('迁移幂等：第二次不再动它', again === migrated);
 }
 

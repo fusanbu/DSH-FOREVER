@@ -89,7 +89,7 @@ flowchart LR
   - **分对端 `InboundDebouncer`**：收到某位好友第一句话时开启一个 **`qqLookMinMs ~ qqLookMaxMs`（默认 `3~12 秒`）不重置随机定时器**（最多攒 50 句），模拟「瞄到消息再等几秒等对方说完一串话」后整批送给大模型。
   - **轮询会话日志 + 忙时 `steer()` 插话**：通过 `agents.resume`（注入宿主默认模型 `agentDefaultModel` 防 `{{model}}` 异常）投递并在 `400ms` 步长下安全轮询 `snapshotEvents()`（软超时 `15 分钟`、硬上限 `1 小时`）；如果她正跑在一轮长回复里，同一对端再发补充消息会自动调用 `agent.steer()` 直接插进当前推理步骤；流式刷出的文本经 `looksLikeDraft` 过滤内部草稿，运行超 `qqBridgeAfterMs`（默认 `180 秒`）会自动吐出一句不连续重复的万能垫话（如 `嗯……稍微等等。`）。
   - **剥标拆泡与心率联动节拍**：`stripMarkdown` 清理 `**粗体**` / `# 标题`（保护代码块 ` ``` `）；`splitReply` 按句读分句并**保护括号/引号成对不被拆断**，每泡上限 **`60` 字**、每轮最多发 **`5` 条气泡**（超出则均匀合并防刷屏风控），剔除气泡边角多余逗号保留问号感叹号；首泡延迟直读实时心率（心热 `600~1400ms`、常态 `2~4s`、心冷 **`×2.6`**），续泡时长按文字长度非线性拟合并带 12% 走神停顿。关闭 `qqHumanPace` 可瞬间将全部等待计时归零以便排障，同时仍保留分泡排版（`qqChatty`）。
-  - **本机出图路径白名单（`isAllowedImagePath`）**：仅当回复里的本地图片路径位于当前工作区、`$DSH_HOME/attachments`、`$DSH_HOME/memo/media` 或系统临时目录内时才打包作 QQ 图片发送；越界系统盘/桌面路径直接保留纯文本地址防泄密，且发图失败不拦截后续文字投递。
+  - **本机出图路径白名单（`isAllowedImagePath`）**：仅当回复里的本地图片路径位于当前工作区、`$DSH_HOME/attachments`、`$DSH_HOME/forever/media` 或系统临时目录内时才打包作 QQ 图片发送；越界系统盘/桌面路径直接保留纯文本地址防泄密，且发图失败不拦截后续文字投递。
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>

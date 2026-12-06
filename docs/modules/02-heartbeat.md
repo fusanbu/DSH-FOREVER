@@ -33,7 +33,7 @@
 
 - **生活节律，而不是定时闹钟**：心跳由「精力 + 心率（BPM）+ 心情双轴」共同组成；她会按昼夜曲线疲劳、在夜间本地入睡、被晚回/长等待牵动情绪，并根据心率与记忆温度概率开口——而不是每隔固定几小时吐一句模板问候。
 - **全本地零调用入睡**：说完晚安后靠「安静满 10~15 分钟」自动落睡，精神跌破困倦线后在本地按档位掷骰入睡（且主人 30 分钟内在场不打断），省去旧版多余的模型询问回合。
-- **数据留给面板，潜台词留给演员**：真实 BPM 与各项情绪数值只在界面、`heartSnapshot` 与 `memo_beat` 回执中展示；对话上下文 `memo-self` 里只注入人设中立的**舞台剧括弧潜台词**，情绪平稳时**常态 0 字符（一个字都不注入）**。
+- **数据留给面板，潜台词留给演员**：真实 BPM 与各项情绪数值只在界面、`heartSnapshot` 与 `forever_beat` 回执中展示；对话上下文 `forever-self` 里只注入人设中立的**舞台剧括弧潜台词**，情绪平稳时**常态 0 字符（一个字都不注入）**。
 - **说与不说由她在独处室拍板**：每 5 分钟调度只传递「时间 + 在场事实 + 闪过脑海的记忆素材」；她先在归档的一次性独处室里自行决定开口或回复 `[不说]` 否决，再由宿主把成品追加入当天会话或发往 QQ。
 
 <br/>
@@ -43,14 +43,14 @@
 
 ```mermaid
 flowchart LR
-    subgraph State["状态层 ($DSH_HOME/memo/beat/)"]
+    subgraph State["状态层 ($DSH_HOME/forever/beat/)"]
         HR["四源心率 HR = clamp(tonic + tension*22 + spike - rebound, 50, 150)"]
         MOOD["双轴心情 · 快轴 2h 半衰 / 慢轴 2.5天渗透"]
         ENG["精力与昼夜曲线 · awake / drowsy / asleep"]
     end
 
     subgraph Passive["被动对话联动"]
-        SELF["memo-self order 890 · 舞台剧括弧潜台词 · 常态 0 字符"]
+        SELF["forever-self order 890 · 舞台剧括弧潜台词 · 常态 0 字符"]
         QQPACE["QQ 首泡节奏 · 心热 600~1400ms / 心冷 x2.6"]
     end
 
@@ -131,10 +131,10 @@ $$\text{HR}(t) = \text{clamp}\big(\text{tonic} + \text{tension} \times 22 + \tex
 <h3 align="center">2.2 舞台剧潜台词注入与回合快照冻结</h3>
 <br/>
 
-为了防止模型把心跳系统提示当成「角色面板报告」，[`lib/heart.js`](../../lib/heart.js) 的 `renderSelfState` 与 [`index.js`](../../index.js) 的 `lifeLineOf` 在动态通道 `memo-self`（`order: 890`）严格执行三零底线：
+为了防止模型把心跳系统提示当成「角色面板报告」，[`lib/heart.js`](../../lib/heart.js) 的 `renderSelfState` 与 [`index.js`](../../index.js) 的 `lifeLineOf` 在动态通道 `forever-self`（`order: 890`）严格执行三零底线：
 
 1. **零「心跳」字样**：注入文本里绝不出现「心跳」「BPM」等系统名词。
-2. **零仪表盘数字**：不注入 `78/100`、`112↑` 等量化数字，数据只留在界面、`heartSnapshot` 与 `memo_beat` 回执中。
+2. **零仪表盘数字**：不注入 `78/100`、`112↑` 等量化数字，数据只留在界面、`heartSnapshot` 与 `forever_beat` 回执中。
 3. **零导演命令**：只用人设中立的第一感受描述状态，作为**舞台剧括弧潜台词**（如 `（心里轻飘飘的，有点藏不住高兴。）`）；状态处于 `calm` / `good` 且精力正常时，函数返回空串——**常态 0 字符，一个字都不注入**。
 
 ```
@@ -142,13 +142,13 @@ $$\text{HR}(t) = \text{clamp}\big(\text{tonic} + \text{tension} \times 22 + \tex
   lifeLineOf()  ->  醒着且不困 -> '' (0 字符)
                     刚醒 <30m   -> '刚醒没多久，脑子还有点沉'（睡 <5h 则为 '…还有点没睡够…'）
                     困了 (<20)  -> '已经醒了挺久，眼皮有点沉，脑子转得慢半拍'
-                    睡着中      -> 浅/深睡与自然醒提示 + `想醒就 memo_beat action=wake`
+                    睡着中      -> 浅/深睡与自然醒提示 + `想醒就 forever_beat action=wake`
 
   feelLineOf()  ->  仅采信「时钟可证原因」（replyAfterLong / ignored / sleepShort / sleepGood，6h 内有效）
                     + 情绪状态词条（按 floor(now / 600000) 每 10 分钟微轮换，正则猜出的情绪不写进起因）
 ```
 
-- **回合前缀缓存保护（`frozenSelf`）**：[`index.js`](../../index.js) 仅在 `step === 1` 或收到 `agent/inbox/inserted` 触发 `selfDirty` 时重新冻结 `memo-self`（`MAX = 50` 会话 LRU）；在 `agent/pre-step`（`prepend: true`）阶段会先等待异步信号归队 `pendingSignals`（上限 `1500ms`），使模型同一轮多次调用工具时不破坏 Prompt Cache，同时确保首轮即感知用户刚刚说出的甜话或委屈。
+- **回合前缀缓存保护（`frozenSelf`）**：[`index.js`](../../index.js) 仅在 `step === 1` 或收到 `agent/inbox/inserted` 触发 `selfDirty` 时重新冻结 `forever-self`（`MAX = 50` 会话 LRU）；在 `agent/pre-step`（`prepend: true`）阶段会先等待异步信号归队 `pendingSignals`（上限 `1500ms`），使模型同一轮多次调用工具时不破坏 Prompt Cache，同时确保首轮即感知用户刚刚说出的甜话或委屈。
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
@@ -180,22 +180,22 @@ $$\text{HR}(t) = \text{clamp}\big(\text{tonic} + \text{tension} \times 22 + \tex
 3. **一次性归档独处室（[`lib/outreach.js`](../../lib/outreach.js) `privateTurn`）**：
    - 每次决策都会调用 `ensurePrivateSession({ fresh: true })` 创建一个临时独处室会话（立即归档、只在跑回合期间短暂解档、`finally` 必再归档并释放会话），保证思考上下文零膨胀，且侧栏不可见。
    - 收件箱以 `【独处 · 只做决定】` 前缀免疫预取和用户消息误记，喂入 `composeImpulse` 独白与 `whereaboutsContext`（含最近在电脑还是 QQ 上、上次找他几分钟未回、他 12 小时内最后说过的摘要）。
-   - 模型要么只回一句正文，要么回 `[不说]` 否决（不扣精力、记一条沉默日志）或 `[睡 Nh]`；若混出思考草稿，`extractFinalMessage` 会剥离自白和草稿行后再落盘。仅当独处室不可用且 QQ 未发出时，退回 `proactiveTurn`（在 `memo-impulse` `order: 895` 注入，结束后用 `surfaceOp: 'replace'` 从界面替换草稿）。
+   - 模型要么只回一句正文，要么回 `[不说]` 否决（不扣精力、记一条沉默日志）或 `[睡 Nh]`；若混出思考草稿，`extractFinalMessage` 会剥离自白和草稿行后再落盘。仅当独处室不可用且 QQ 未发出时，退回 `proactiveTurn`（在 `forever-impulse` `order: 895` 注入，结束后用 `surfaceOp: 'replace'` 从界面替换草稿）。
    - 若通过当天会话写入（`appendAssistantMessage`），首条空会话会自动先写 `writeSurfaceHeadPlaceholder` 并同步 `agent.phase.lastTurn`，确保不触发宿主格式错误。
 4. **心跳对 QQ 回复节奏的联动**：在 [`index.js`](../../index.js) 与 [`lib/chatty.js`](../../lib/chatty.js) 中，QQ 首条气泡发出延迟（`firstBubbleDelay`）实时读取心率状态：当 `hr - baseline >= 22`（心热 `hot`）时缩短至 **`600~1400 ms`** 秒回，常态为 **`2000~4000 ms`**，当 `mood === 'cold'`（心冷）时乘以 **`2.6`**（`5.2~10.4 秒`），实现真正的「心冷的人不秒回」。
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">2.5 心跳页交互、`memo_beat` 工具与关键约束</h3>
+<h3 align="center">2.5 心跳页交互、`forever_beat` 工具与关键约束</h3>
 <br/>
 
 - **面板视觉交互（`client.js` `BeatPane`）**：
   - **长按 `1600ms` 唤醒 / 单击哄睡**：休眠时按住蓄能环并播放 WebAudio 蓄力音（手势内按规范创建 `AudioContext`），蓄满释放 `lub / +0.22s dub` 双响心跳、40 颗径向粒子与冲击波；激活态单击立即进入 `beatSleepHours` 睡眠。
-  - **展示层假 HRV（仅 UI）**：前端每 `800ms` 在真实心率 ±4 BPM 窗口内叠正弦抖动（页面隐藏停表），**绝不写回后端**，保证面板实时数值灵动的同时不污染 `memo_beat status` 真账。
+  - **展示层假 HRV（仅 UI）**：前端每 `800ms` 在真实心率 ±4 BPM 窗口内叠正弦抖动（页面隐藏停表），**绝不写回后端**，保证面板实时数值灵动的同时不污染 `forever_beat status` 真账。
   - **脸红迟滞阈值**：仅当 `hr - tonic >= 24`（`SHY_IN`）或 `spike >= 6` 时进入脸红态（波形切粉紫加速与轻微抖动提示），回落至 `<= 8`（`SHY_IN - SHY_GAP`）且无冲击时才退出，防止边缘反复闪跳。
   - **三张真实状态卡**：`SYSTEM STATS`（五层真实体量 + 本轮搜索额度）、`LIFE`（作息阶段 / 预约睡下倒计时 / 精力条 / 睡眠时长）、`HEARTBEAT LOG`（真实 BPM + 四源拆解 + 心情合成与快慢双轴 + 当前判定 + 实时清醒计时器 `UptimeClock` + 今日开口数 + 桌面系统通知跳转）。
 
-- **工具 `memo_beat` 动作总表（[`lib/tools.js`](../../lib/tools.js)）**：
+- **工具 `forever_beat` 动作总表（[`lib/tools.js`](../../lib/tools.js)）**：
 
 | 动作 `action` | 执行效果 | 精力消耗 / 副作用 |
 | :--- | :--- | :--- |

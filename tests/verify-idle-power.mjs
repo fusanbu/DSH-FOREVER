@@ -3,7 +3,7 @@
  *   node verify-idle-power.mjs
  *
  * 钉四件事：
- *   1. `MemoStore.rev` 每次写盘都 +1（注入缓存靠它判断「要不要重读」）；
+ *   1. `ForeverStore.rev` 每次写盘都 +1（注入缓存靠它判断「要不要重读」）；
  *   2. `changeStamp()` 只看 mtime/size：外部直接改文件也能被察觉，读完内容不变时稳定；
  *   3. `USER.md.bak-*` 最多留 20 份，且同一毫秒连写也不会互相覆盖；
  *   4. 面板预览渲染**不覆盖**真正注入那一次留下的 `lastDrop` / `lastIds`。
@@ -13,9 +13,9 @@ import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.DSH_HOME = await mkdtemp(join(tmpdir(), 'memo-idle-home-'));
+process.env.DSH_HOME = await mkdtemp(join(tmpdir(), 'forever-idle-home-'));
 
-const { MemoStore } = await import('../lib/store.js');
+const { ForeverStore } = await import('../lib/store.js');
 const { DEFAULT_SETTINGS } = await import('../lib/model.js');
 const { lastDrop, lastIds, renderContractLayer, renderPersonTrack, renderRoutes } = await import('../lib/prompt.js');
 
@@ -31,8 +31,8 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const root = await mkdtemp(join(tmpdir(), 'memo-idle-db-'));
-const store = await new MemoStore({ dir: root, log: () => {} }).init();
+const root = await mkdtemp(join(tmpdir(), 'forever-idle-db-'));
+const store = await new ForeverStore({ dir: root, log: () => {} }).init();
 
 console.log('\n【1】rev：每次写盘都 +1');
 {

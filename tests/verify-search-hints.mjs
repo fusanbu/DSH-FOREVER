@@ -45,7 +45,7 @@ const EPISODES = [
     strength: 14,
     lastTouchedAt: NOW - 25 * DAY,
     // 2026-11-15 之后只认两区；老 fixture 里的 track=person 属于废区，
-    // 而 memo_search 的 L3 现在会过滤废区（见 verify-zones）。
+    // 而 forever_search 的 L3 现在会过滤废区（见 verify-zones）。
     zone: 'moment',
   },
   {
@@ -105,7 +105,7 @@ const tools = buildTools({
   saveSettings: async (p) => p,
   ledger: new SearchLedger(),
 });
-const search = Object.fromEntries(tools.map((t) => [t.name, t])).memo_search;
+const search = Object.fromEntries(tools.map((t) => [t.name, t])).forever_search;
 
 let seq = 0;
 const run = async (query) => {
@@ -119,7 +119,7 @@ console.log('\n【1】该说的时候说');
 {
   const r = await run('量子纠缠');
   ok('翻空 → 带写入提示', r.rendered.includes('写入提示'), r.value.state);
-  ok('翻空提示指向 memo_consolidate', r.rendered.includes('memo_consolidate'));
+  ok('翻空提示指向 forever_consolidate', r.rendered.includes('forever_consolidate'));
   ok('措辞是「如果…就…」不是命令', /如果/.test(r.rendered) && !/你必须|必须存/.test(r.rendered));
   ok('空结果本身仍然说清是「真查了」', r.rendered.includes('真查了'));
 }
@@ -141,7 +141,7 @@ console.log('\n【1】该说的时候说');
 {
   // 有内容但全被分档砍掉
   const text = renderOnly({ ok: true, state: 'miss', query: 'x', hitRoutes: [], docs: [], episodes: [], filtered: 3 });
-  ok('分档砍掉 → 也提示值得建档', text.includes('写入提示') && text.includes('memo_consolidate'));
+  ok('分档砍掉 → 也提示值得建档', text.includes('写入提示') && text.includes('forever_consolidate'));
   ok('同时保留原来的「想放宽就调低阈值」', text.includes('想放宽'));
 }
 
@@ -164,7 +164,7 @@ console.log('\n【1】该说的时候说');
     episodes: [{ id: 'ep-near', day: '2026-10-12', hook: '快淡的例子', refs: [], state: { retrievability: 0.18, daysSince: 25, dim: false } }],
     filtered: 0,
   });
-  ok('快淡 → 提示「现在提进皮层最划算」', text.includes('快淡') && text.includes('memo_consolidate'));
+  ok('快淡 → 提示「现在提进皮层最划算」', text.includes('快淡') && text.includes('forever_consolidate'));
   ok('快淡提示带百分比', text.includes('18%'));
 }
 

@@ -1,5 +1,5 @@
 /**
- * memo_search 的 L2 直达分支：被 supersedes 指向的旧档不能再当高置信。
+ * forever_search 的 L2 直达分支：被 supersedes 指向的旧档不能再当高置信。
  *   node verify-l2-supersede.mjs
  *
  * 2026-12-05 补：白质路由表正常会在 buildRoutes 时重定向到版本链末端；
@@ -89,7 +89,7 @@ const makeStore = (liveDocExists) => {
 const settings = { ...DEFAULT_SETTINGS };
 const searchWith = (store) => {
   const tools = buildTools({ store: () => store, getSettings: () => settings, saveSettings: async (p) => p, ledger: null });
-  return tools.find((t) => t.name === 'memo_search');
+  return tools.find((t) => t.name === 'forever_search');
 };
 
 console.log('\n【1】末端还在：旧路由表也把结果指到新版');

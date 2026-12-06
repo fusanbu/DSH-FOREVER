@@ -3,7 +3,7 @@
  *   node verify-turn-tail.mjs
  *
  * 钉三件事：
- *   1. `/api/memo/activity` 返回 `turnClosed`：窗口封口（end>0）才是 true；
+ *   1. `/api/forever/activity` 返回 `turnClosed`：窗口封口（end>0）才是 true；
  *   2. 前端只在 `turnClosed === true` 时才允许停刷（慢回合不再 7.5 秒就断）；
  *   3. 没变化时降频到 4 秒，并有一个 5 分钟总时长兜底。
  */
@@ -50,7 +50,7 @@ registerRoutes({
 const getActivity = (query) =>
   new Promise((resolve, reject) => {
     let payload = '';
-    const req = { method: 'GET', url: `/api/memo/activity?${query}`, headers: { host: '127.0.0.1:6399', origin: '' } };
+    const req = { method: 'GET', url: `/api/forever/activity?${query}`, headers: { host: '127.0.0.1:6399', origin: '' } };
     const res = {
       headersSent: false,
       writeHead() {
@@ -65,7 +65,7 @@ const getActivity = (query) =>
         }
       },
     };
-    handlers.get('/api/memo/activity')(req, res).catch(reject);
+    handlers.get('/api/forever/activity')(req, res).catch(reject);
   });
 
 console.log('\n【1】路由：turnClosed 跟着窗口走');

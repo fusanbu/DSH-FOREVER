@@ -6,8 +6,8 @@
  *   1. 已收工（`open === false`）、当下过期、废区（`zoneOf` 为 null）都不进注入；
  *   2. 「当下」只留**最新**的两条（以前同一天排序返回 0，留下的是最老的两条）；
  *   3. 预取的 L3 通道只认余温，已收工的不再冒头；
- *   4. `memo_encode` 的 `replaces` 不能用来续写余温，也不能拿太短的 id 误撞别人；
- *   5. `memo_search` 再巩固时强度用**折叠后的** `state.strength`，不是磁盘上的 `strength`。
+ *   4. `forever_encode` 的 `replaces` 不能用来续写余温，也不能拿太短的 id 误撞别人；
+ *   5. `forever_search` 再巩固时强度用**折叠后的** `state.strength`，不是磁盘上的 `strength`。
  */
 import {
   injectable,
@@ -116,7 +116,7 @@ console.log('\n【5】replaces 不许绕过余温的规矩');
   };
   const settings = { ...DEFAULT_SETTINGS };
   const tools = buildTools({ store: () => store, getSettings: () => settings, saveSettings: async (p) => p });
-  const encode = tools.find((t) => t.name === 'memo_encode');
+  const encode = tools.find((t) => t.name === 'forever_encode');
   const run = (args) => encode.execute(args, { session: { id: 's1' } });
 
   const toMoment = await run({ hook: '他说会一直陪着我', zone: 'moment', replaces: 'e_moment01' });
@@ -176,7 +176,7 @@ console.log('\n【6】再巩固的强度不能从 0 起');
   const settings = { ...DEFAULT_SETTINGS };
   const ledger = new SearchLedger();
   const tools = buildTools({ store: () => store, getSettings: () => settings, saveSettings: async (p) => p, ledger });
-  const search = tools.find((t) => t.name === 'memo_search');
+  const search = tools.find((t) => t.name === 'forever_search');
   const value = await search.execute({ query: '糖醋排骨', layers: ['l3'] }, { session: { id: 's2' } });
   ok('检索到了那条余温', (value.episodes ?? []).length === 1, JSON.stringify(value.episodes?.map((e) => e.id)));
   ok('触发了再巩固', captured.length === 1, JSON.stringify(captured));

@@ -179,10 +179,10 @@ globalThis.localStorage = {
 globalThis.fetch = async (path) => {
   const p = String(path);
   const reply = (value) => ({ status: 200, json: async () => ({ ok: true, value }) });
-  if (p.includes('api/memo/overview')) return reply(JSON.parse(JSON.stringify(overview.value)));
-  if (p.includes('api/memo/inbox')) return reply({ drafts: EMPTY ? [] : DRAFTS });
-  if (p.includes('api/memo/proposals')) return reply({ proposals: EMPTY ? [] : PROPOSALS });
-  if (p.includes('api/memo/workshop')) return reply({ proposals: EMPTY ? [] : WORKSHOP });
+  if (p.includes('api/forever/overview')) return reply(JSON.parse(JSON.stringify(overview.value)));
+  if (p.includes('api/forever/inbox')) return reply({ drafts: EMPTY ? [] : DRAFTS });
+  if (p.includes('api/forever/proposals')) return reply({ proposals: EMPTY ? [] : PROPOSALS });
+  if (p.includes('api/forever/workshop')) return reply({ proposals: EMPTY ? [] : WORKSHOP });
   return reply({});
 };
 globalThis.AudioContext = class {};
@@ -218,7 +218,7 @@ const React = {
   useEffect: (fn) => { pendingEffects.push(fn); },
   useLayoutEffect: (fn) => { pendingEffects.push(fn); },
   Fragment: 'fragment',
-  memo: (c) => c,
+  forever: (c) => c,
   forwardRef: (c) => c,
 };
 globalThis.React = React;

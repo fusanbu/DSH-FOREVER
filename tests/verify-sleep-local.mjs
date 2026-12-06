@@ -23,7 +23,7 @@ import {
   settleWake,
   planWakeAt,
 } from '../lib/heartbeat.js';
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 
 let pass = 0;
 let fail = 0;
@@ -177,8 +177,8 @@ section('3 · 晚安：排期、到点、取消');
 {
   // 重启：排期在磁盘上，插件的定时器没了也照样到点
   // 空串 = 没有数据目录：这里只验默认 state 的形状，不该在插件目录造 (fake)/。
-  const store = new MemoStore({ dir: '' });
-  const defaults = MemoStore.beatDefaults();
+  const store = new ForeverStore({ dir: '' });
+  const defaults = ForeverStore.beatDefaults();
   ok('默认 state 里有 pendingSleepAt', 'pendingSleepAt' in defaults && defaults.pendingSleepAt === 0);
   ok('默认 state 里有 drowsyRolls', 'drowsyRolls' in defaults && defaults.drowsyRolls === 0);
   ok('默认 state 里有 pendingSleepHours', 'pendingSleepHours' in defaults);
@@ -349,7 +349,7 @@ section('8 · 睡着时精神要实时爬（2026-11-14 修的那个面板 bug）
 {
   // ── 现象：面板的回复条整夜不动，醒来那一刻突然跳到位 ──
   //
-  // 根因：`/api/memo/overview` 里睡着分支读的是盘上冻住的 `beat.energy`，
+  // 根因：`/api/forever/overview` 里睡着分支读的是盘上冻住的 `beat.energy`，
   // 那是旧模型（睡着不动、醒来结算）的行为。改成累加模型之后没跟着改。
   //
   // 这一组直接验「睡着的每一刻读出来都不一样」——

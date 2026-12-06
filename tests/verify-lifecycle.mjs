@@ -22,11 +22,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const prevHome = process.env.DSH_HOME;
-const root = await mkdtemp(join(tmpdir(), 'memo-life-'));
+const root = await mkdtemp(join(tmpdir(), 'forever-life-'));
 process.env.DSH_HOME = root;
 
 const { apply } = await import('../index.js');
-const { MemoStore } = await import('../lib/store.js');
+const { ForeverStore } = await import('../lib/store.js');
 const { TurnGuard } = await import('../lib/turn-guard.js');
 const { ensureLocalServer, localHealth } = await import('../lib/vector-local.js');
 
@@ -61,7 +61,7 @@ const waitFor = async (fn, ms = 8000) => {
 
 /** 挂一个插件实例，返回观察窗口（路由、事件监听、卸载器）。 */
 const mount = (tag) => {
-  const dataDir = join(root, `memo-${tag}`);
+  const dataDir = join(root, `forever-${tag}`);
   const handlers = new Map();
   const listeners = new Map();
   const disposers = [];
@@ -79,7 +79,7 @@ const mount = (tag) => {
       return undefined;
     },
     systemPrompt: { section: () => ({ dispose() {} }), context: () => ({ dispose() {} }) },
-    tools: { register: () => () => {} },
+    tools: { register: () => () => {}, guard: () => () => {} },
     webServer: {
       register: (r) => {
         handlers.set(r.path, r.handler);
@@ -138,7 +138,7 @@ const post = (inst, path, body = {}) =>
   });
 
 const readBeatLogOf = async (inst) => {
-  const store = await new MemoStore({ dir: inst.dataDir, log: () => {} }).init();
+  const store = await new ForeverStore({ dir: inst.dataDir, log: () => {} }).init();
   try {
     return (await readFile(store.beatLogPath, 'utf8'))
       .split('\n')
@@ -172,8 +172,8 @@ console.log('\n【1】被取消的回合（只有 idle，没有 turn-stopping）
   const readyB = await waitFor(() => exists(join(B.dataDir, 'index', 'triggers.json')));
   ok('两个实例的 store 都起来了', readyA && readyB);
 
-  const storeA = await new MemoStore({ dir: A.dataDir, log: () => {} }).init();
-  const storeB = await new MemoStore({ dir: B.dataDir, log: () => {} }).init();
+  const storeA = await new ForeverStore({ dir: A.dataDir, log: () => {} }).init();
+  const storeB = await new ForeverStore({ dir: B.dataDir, log: () => {} }).init();
   const seed = {
     energy: 90,
     phase: 'awake',

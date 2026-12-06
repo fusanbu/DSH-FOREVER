@@ -33,7 +33,7 @@
 
 - **当下接得住上一刻，且绝不长期霸占上下文**：诸如「我去吃饭了」「晚点测试那段」只活 **4 小时**，**最多 2 条**进入常驻注入并带「几分钟前」时间锚；时间标签**每分钟从内存重算**，到期自动退场，不写坏磁盘、也不浪费常驻配额。
 - **余温会像人类一样慢慢变模糊，但点开就能找回原话**：关于「我们」的一句话余温平时**不注入**，而是随时间经历「**原话 `exact` → 模糊画面 `mid` → 只剩余韵 `echo`**」**三阶**渐变；本会话里被追问时会逐级回清，且「誓言」会以 **3 倍慢速**沉淀，磁盘原文永远完好。
-- **一天只留最动人的一瞬，拒绝流水账**：同一天若已记过一条余温、晚上又遇到更值得留的话，`memo_encode` 会把新旧两句并排摆出让模型确认覆盖（`overwrite`），保证**一天最多一条**而不互相拼接塞爆。
+- **一天只留最动人的一瞬，拒绝流水账**：同一天若已记过一条余温、晚上又遇到更值得留的话，`forever_encode` 会把新旧两句并排摆出让模型确认覆盖（`overwrite`），保证**一天最多一条**而不互相拼接塞爆。
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
@@ -42,8 +42,8 @@
 
 ```mermaid
 flowchart LR
-    ENC["memo_encode 写入 episodic/YYYY-MM-DD.jsonl"] -->|"zone = present"| PRES["当下 present · 上下文寿命 4 小时"]
-    PRES -->|"renderPersonTrack order 207"| INJ["最多 2 条进注入 · 900字预算 · 每分钟从内存重算时间"]
+    ENC["forever_encode 写入 episodic/YYYY-MM-DD.jsonl"] -->|"zone = present"| PRES["当下 present · 上下文寿命 4 小时"]
+    PRES -->|"renderPersonTrack order 880 · context"| INJ["最多 2 条进注入 · 900字预算 · 每分钟从内存重算时间"]
     PRES -->|"超过 4h / replaces 更新 / 转存归档"| EXPP["自动退场 · 不再注入"]
 
     ENC -->|"zone = moment · 一天最多一条 / overwrite 替换"| MOM["余温 moment · 永不常驻注入 · 靠检索/预取/心跳想起"]
@@ -68,8 +68,8 @@ flowchart LR
 
 | 分区 | 定位与体量约束 | 注入行为（`lib/zones.js`） | 演化与退场 |
 | :--- | :--- | :--- | :--- |
-| **当下 `present`** | 几小时内会过去的事（「出门拿外卖」「今晚跑压测」）；若含 `今晚/明晚/待会` 且漏填 `until` 会提示补充 | **唯一允许注入的 L3 分区**：限定 `4 小时` 内且**最多 2 条**进入 `memo-person`（`order: 207`，`personBudget = 900` 字） | 仅可被同区 `replaces` 更新；每 5 秒刷新检测 `minuteKey` 变化后**每分钟从内存重算** `刚刚`/`N 分钟前` 并到点退场，**零磁盘写且注入不加固 `hits`** |
-| **余温 `moment`** | 关于「我们」的一句话（严格限制 `<= 60` 字，推荐写入时一并生成 `mid` / `echo`） | **不注入**（`ZONE_LIMITS.moment = 0`），只通过 `memo_search`、后台预取 `matchEpisodes` 与心跳 `pickTopic` 浮现 | **一天最多一条**；随时间经历**三阶渐进变模糊**；即便后续用 `memo_consolidate` 生成了 L4 档案也不会关闭（保持 `open !== false`） |
+| **当下 `present`** | 几小时内会过去的事（「出门拿外卖」「今晚跑压测」）；若含 `今晚/明晚/待会` 且漏填 `until` 会提示补充 | **唯一允许注入的 L3 分区**：限定 `4 小时` 内且**最多 2 条**进入 `forever-person`（`order: 880` 的 runtime context，`personBudget = 900` 字） | 仅可被同区 `replaces` 更新；每 5 秒刷新检测 `minuteKey` 变化后**每分钟从内存重算** `刚刚`/`N 分钟前` 并到点退场，**零磁盘写且注入不加固 `hits`** |
+| **余温 `moment`** | 关于「我们」的一句话（严格限制 `<= 60` 字，推荐写入时一并生成 `mid` / `echo`） | **不注入**（`ZONE_LIMITS.moment = 0`），只通过 `forever_search`、后台预取 `matchEpisodes` 与心跳 `pickTopic` 浮现 | **一天最多一条**；随时间经历**三阶渐进变模糊**；即便后续用 `forever_consolidate` 生成了 L4 档案也不会关闭（保持 `open !== false`） |
 
 - **双时间轴区分（`lib/zones.js`）**：
   - **上下文寿命（`expiresAt`）**：决定 `present` 是否还能进入系统提示（默认 `at + 4 小时`）。
@@ -100,7 +100,7 @@ flowchart LR
 
 3. **时间词剥离保护（`maskWhen`）与追问回清（`asks` 回退）**：
    - `maskWhen` 采用最长优先匹配清除过时日期与相对时间词（防止「这周末」删剩「末」），且仅在分句句首清理 `现在 / 刚刚 / 马上`（不会误伤「一直活到现在」）。
-   - 一条余温在本会话的 `memo_search` 里每被命中一次，`ledger.bumpAsk(sid, id)` 计 `+1`；计数在**下一次展示**时生效：`shapeEpisode` 用 `idx = max(0, idx - boost)` 把它退回 `mid` 甚至 `exact`，实现「第一次问只给模糊画面 → 追问就全部想起来」。计数只在该会话内存里，换会话或插件重载清零；全局 `hits` 不参与回退，否则新会话会继承别人的追问。
+   - 一条余温在本会话的 `forever_search` 里每被命中一次，`ledger.bumpAsk(sid, id)` 计 `+1`；计数在**下一次展示**时生效：`shapeEpisode` 用 `idx = max(0, idx - boost)` 把它退回 `mid` 甚至 `exact`，实现「第一次问只给模糊画面 → 追问就全部想起来」。计数只在该会话内存里，换会话或插件重载清零；全局 `hits` 不参与回退，否则新会话会继承别人的追问。
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
@@ -114,9 +114,9 @@ flowchart LR
 
     $$S_{\text{next}} = S \cdot \left(1 + \beta \cdot (1 - r)\left(1 + \frac{\ln(1 + \text{hits})}{8}\right)\right), \quad \beta = \text{l3Boost} = 0.8$$
 
-  - **淡化判定收敛**：当 `!sticky && r < l3FadeThreshold (0.12)` 时标记为 `dim`；自 2026-11-09 起 `dim` **不再拦截当下注入**，仅用于 `memo_stats`、健康页濒淡统计及心跳选话题（`pickTopic` 挑中快淡钩子主动叙旧）。
-- **`memo_encode` 当天余温择优覆盖（`overwrite`，[`lib/tools.js`](../../lib/tools.js)）**：
-  - **严格遵循一天最多一条**：若当天已经写过 `moment`，再次调用 `memo_encode(zone: 'moment')` 且未带 `overwrite: true` 时，工具不会再追加第二条或拼接流水账，而是直接返回 `{ ok: false, needsChoice: true, existing, proposed }`，把旧句和新句并排摆在模型面前比较。
+  - **淡化判定收敛**：当 `!sticky && r < l3FadeThreshold (0.12)` 时标记为 `dim`；自 2026-11-09 起 `dim` **不再拦截当下注入**，仅用于 `forever_stats`、健康页濒淡统计及心跳选话题（`pickTopic` 挑中快淡钩子主动叙旧）。
+- **`forever_encode` 当天余温择优覆盖（`overwrite`，[`lib/tools.js`](../../lib/tools.js)）**：
+  - **严格遵循一天最多一条**：若当天已经写过 `moment`，再次调用 `forever_encode(zone: 'moment')` 且未带 `overwrite: true` 时，工具不会再追加第二条或拼接流水账，而是直接返回 `{ ok: false, needsChoice: true, existing, proposed }`，把旧句和新句并排摆在模型面前比较。
   - 模型确认新的一句更值得留并传入 `overwrite: true` 后，工具会顺着原条 `id` 调用 `reinforceEpisode`（`version + 1`），**显式覆盖 `hook`、`mid`、`echo`，并清空旧的 `gist` 与未传新值的 `validUntil`**（防止 14 天后冒出上午被弃掉那句话的模糊画面），同时保留原有 `sticky` 标记。
 
 <br/>
@@ -137,7 +137,7 @@ flowchart LR
 | `l3Boost` | `0.8`（`0~3`） | 检索命中时的间隔强化系数 $\beta$ |
 | `l3FadeThreshold` | `0.12`（`0.01~0.9`） | 判定 `dim` 濒淡的检索度阈值 |
 | `fuzzEnabled` | `true` | 开启/关闭余温 `moment` 投影模糊化；关闭时始终显示清晰文本 |
-| `memo_encode` | 常驻工具 | 写 `present`（可 `until` / `replaces`）或 `moment`（≤60 字、同天支持 `overwrite`、`mid`/`echo`、仅余温支持 `sticky`） |
+| `forever_encode` | 常驻工具 | 写 `present`（可 `until` / `replaces`）或 `moment`（≤60 字、同天支持 `overwrite`、`mid`/`echo`、仅余温支持 `sticky`） |
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>

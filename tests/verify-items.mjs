@@ -25,7 +25,7 @@ const fakeFetch = async (url, init) => {
   });
   // QQ 状态接口有自己的形状，不能让下面的通配 DATA 把它盖掉 ——
   // 面板要靠 deploy/channel 决定显示「已安装 / 在线 / 二维码」哪一块。
-  if (href.includes('api/memo/qq/status')) {
+  if (href.includes('api/forever/qq/status')) {
     return {
       ok: true,
       status: 200,
@@ -49,7 +49,7 @@ const fakeFetch = async (url, init) => {
   // 跟 DATA.settings 不是一回事 —— `config` 是面板单独 fetch 的一份。
   // 2026-11-10：卡片改成读真实开关了，这里必须带上这些键，
   // 否则 `itemOn()` 拿到 undefined，QQ 那个开关会显示「关」。
-  if (href.includes('api/memo/config')) {
+  if (href.includes('api/forever/config')) {
     return {
       ok: true,
       status: 200,
@@ -244,7 +244,7 @@ acc = scan(tree, emptyAcc());
 const uin2 = acc.inputs.find((n) => n.props.placeholder === '填了就快速登录；留空 = 扫码');
 uin2.props.onBlur();
 tree = await settle(expand(renderRoot()));
-const configCall = calls.find((c) => c.url.includes('api/memo/config') && c.body && c.body.patch);
+const configCall = calls.find((c) => c.url.includes('api/forever/config') && c.body && c.body.patch);
 check(!!configCall && configCall.body.patch.qqUin === '2201755994', 'QQ 号失焦即写进设置');
 
 // 5. 返回 → 点微信 → 空框架
@@ -294,7 +294,7 @@ toggles[0].props.onClick({ stopPropagation() {} });
 await settle(new Promise((r) => setTimeout(r, 0)));
 const toggleCall = calls
   .slice(beforeCalls)
-  .find((c) => c.url.includes('api/memo/config') && c.body?.patch);
+  .find((c) => c.url.includes('api/forever/config') && c.body?.patch);
 const toggledKey = toggleCall ? Object.keys(toggleCall.body.patch)[0] : '';
 check(
   ['itemEnabledWechat', 'itemEnabledPhone', 'itemEnabledDouyin', 'itemEnabledBili', 'itemEnabledWallet'].includes(toggledKey),

@@ -8,13 +8,13 @@
  *   3. `source` 与未知扩展键在 update 后还在；
  *   4. 正文里出现 `\n---foo` 不会被误当成 frontmatter 分界。
  *
- * 全部用 os.tmpdir() 的临时目录，不碰真实 ~/.dsh/memo。
+ * 全部用 os.tmpdir() 的临时目录，不碰真实 ~/.dsh/forever。
  */
 import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore, slugify } from '../lib/store.js';
+import { ForeverStore, slugify } from '../lib/store.js';
 
 let pass = 0;
 let fail = 0;
@@ -28,11 +28,11 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-frontmatter-'));
+const dir = await mkdtemp(join(tmpdir(), 'forever-frontmatter-'));
 const sameArray = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
 
 try {
-  const store = await new MemoStore({ dir }).init();
+  const store = await new ForeverStore({ dir }).init();
 
   console.log('\n【1】createDoc：引号 / 反斜杠 / 逗号 / source');
   const title = '引号 "x" 与 C:\\Users\\test';

@@ -76,9 +76,9 @@ console.log('\n【1】README：现行口径都写进去了');
 
 console.log('\n【2】README：工具表与代码里的 10 个工具对得上');
 {
-  const names = [...tools.matchAll(/name: '(memo_[a-z]+)'/g)].map((m) => m[1]);
+  const names = [...tools.matchAll(/name: '(forever_[a-z]+)'/g)].map((m) => m[1]);
   const unique = [...new Set(names)];
-  ok('tools.js 里正好 10 个 memo_* 工具', unique.length === 10, unique.join(', '));
+  ok('tools.js 里正好 10 个 forever_* 工具', unique.length === 10, unique.join(', '));
   const missing = unique.filter((n) => !readme.includes(`\`${n}\``));
   ok('每一个都在 README 的工具表里', missing.length === 0, missing.join(', ') || '全都在');
 }
@@ -127,7 +127,7 @@ console.log('\n【6】第 6 批的新口径在代码里真的落地了');
   ok('sticky 不补「记不清了」那句', /effDays >= 180 && ep\?\.sticky !== true/.test(fuzz));
   ok('fuzz.js 已没有按逗号删分句的 chainFuzz', !/export function chainFuzz/.test(fuzz));
   ok('sticky 走 3 倍慢糊而不是短路', /stickyMul = ep\?\.sticky === true \? 3 : 1/.test(fuzz));
-  ok('memo_encode 有当天择优覆盖', /needsChoice: true/.test(tools) && /overwrite !== true/.test(tools));
+  ok('forever_encode 有当天择优覆盖', /needsChoice: true/.test(tools) && /overwrite !== true/.test(tools));
   ok('新条目的 mid / echo 会落盘', /mid: String\(ep\.mid \?\? ''\)/.test(store) && /echo: String\(ep\.echo \?\? ''\)/.test(store));
   ok('renderSelfState 里没有「心跳」二字', !/export function renderSelfState[\s\S]{0,900}?心跳/.test(heart));
   ok('renderSelfState 里没有「不用把数字念出来」', !/不用把数字念出来/.test(heart));

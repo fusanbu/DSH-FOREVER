@@ -15,7 +15,7 @@ import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { DEFAULT_SETTINGS } from '../lib/model.js';
 import { buildSupersedeIndex, searchDocs, normRel } from '../lib/recall.js';
 
@@ -83,10 +83,10 @@ ok('单篇也能出来', only.length === 1);
 ok('带标记', only[0].supersededBy?.rel === 'dsh/v2.md');
 
 console.log('\n【6】落盘：frontmatter 真的写了 supersedes');
-const dir = await mkdtemp(join(tmpdir(), 'memo-sup-'));
+const dir = await mkdtemp(join(tmpdir(), 'forever-sup-'));
 let st = null;
 try {
-  st = await new MemoStore({ dir }).init();
+  st = await new ForeverStore({ dir }).init();
   const c = await st.createDoc({
     bucket: 'dsh',
     title: '测试 V2',
@@ -116,9 +116,9 @@ try {
 
 console.log('\n【8】L2 路由：触发词直达版本链末端，不再把旧档当门牌');
 {
-  const dir = await mkdtemp(join(tmpdir(), 'memo-sup-route-'));
+  const dir = await mkdtemp(join(tmpdir(), 'forever-sup-route-'));
   try {
-    const st = await new MemoStore({ dir }).init();
+    const st = await new ForeverStore({ dir }).init();
     const a = await st.createDoc({ bucket: 'work', title: '直达旧版', triggers: ['直达词'], body: 'v1' });
     const b = await st.createDoc({
       bucket: 'work',

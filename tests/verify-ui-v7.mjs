@@ -9,7 +9,7 @@
  *   3. U3：余温卡不再被叠一层 0.55 透明；翻面靠 state，移开鼠标不弹回；
  *   4. U4：0 处 window.alert / confirm；部署/卸载只清自己那两个脏字段；
  *      设置页加载态不再写死深色皮肤；保存栏常驻提示未保存项；
- *   5. U5：`/api/memo/overview` 带 pending 与真实 version；导航接 counts.inbox；
+ *   5. U5：`/api/forever/overview` 带 pending 与真实 version；导航接 counts.inbox；
  *      外观抽屉不再被 320px 裁切；
  *   6. U6：皮层写路由（update / archive）的完整行为 + 零 dangerouslySetInnerHTML；
  *   7. U7：背景网格走 translate3d、旧文案与硬编码版本号已清、DocView 死代码已删。
@@ -18,10 +18,10 @@ import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const root = await mkdtemp(join(tmpdir(), 'memo-ui-v7-'));
+const root = await mkdtemp(join(tmpdir(), 'forever-ui-v7-'));
 process.env.DSH_HOME = join(root, 'home');
 
-const { MemoStore } = await import('../lib/store.js');
+const { ForeverStore } = await import('../lib/store.js');
 const { registerRoutes } = await import('../lib/routes.js');
 const { DEFAULT_SETTINGS } = await import('../lib/model.js');
 const { captureDraft } = await import('../lib/inbox.js');
@@ -38,8 +38,8 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const dataDir = join(root, 'memo');
-const store = await new MemoStore({ dir: dataDir, log: () => {} }).init();
+const dataDir = join(root, 'forever');
+const store = await new ForeverStore({ dir: dataDir, log: () => {} }).init();
 const settings = { ...DEFAULT_SETTINGS, dataDir };
 
 const handlers = new Map();
@@ -220,7 +220,7 @@ console.log('\n【5】U5 外观抽屉 + 梦境待办角标');
   ok('抽屉不再被 320px 裁切', !client.includes('max-height:320px'));
   ok('导航按钮换成语义图标', panel.includes('h(PaletteIcon, {'));
 
-  const overview = await request('/api/memo/overview');
+  const overview = await request('/api/forever/overview');
   ok('GET overview 200', overview.status === 200, `status=${overview.status}`);
   const v = overview.body.value ?? {};
   ok('overview 带 pending 四件', v.pending && ['drafts', 'proposals', 'workshop', 'total'].every((k) => typeof v.pending[k] === 'number'));
@@ -228,7 +228,7 @@ console.log('\n【5】U5 外观抽屉 + 梦境待办角标');
   ok('三个待办读数都包了兜底（allSettled）', routesSrc.includes('const [drafts, proposals, skills] = await Promise.allSettled(['));
 
   await captureDraft(settings, { intent: 'capture', text: '验收用草稿：这是一条待整理的东西，长度要够。' });
-  const again = await request('/api/memo/overview');
+  const again = await request('/api/forever/overview');
   const p2 = again.body.value?.pending ?? {};
   ok('有草稿时 drafts 计数跟着涨', p2.drafts >= 1, `drafts=${p2.drafts}`);
   ok('total = drafts + proposals + workshop', p2.total === p2.drafts + p2.proposals + p2.workshop);
@@ -246,33 +246,33 @@ console.log('\n【6】U6 皮层：Markdown 阅读 + 原地改 / 归档');
   ok('测试档案建好了', made.created === true, made.rel);
   const rel = made.rel;
 
-  const read = await request(`/api/memo/doc?rel=${encodeURIComponent(rel)}`);
+  const read = await request(`/api/forever/doc?rel=${encodeURIComponent(rel)}`);
   const anchored = Number(read.body.value?.meta?.updatedAt) || 0;
   ok('读得到正文与版本锚', read.status === 200 && anchored > 0, String(anchored));
 
-  const getUpdate = await request('/api/memo/doc/update', { method: 'GET' });
+  const getUpdate = await request('/api/forever/doc/update', { method: 'GET' });
   ok('GET doc/update 返回 405', getUpdate.status === 405, `status=${getUpdate.status}`);
-  const getArchive = await request('/api/memo/doc/archive', { method: 'GET' });
+  const getArchive = await request('/api/forever/doc/archive', { method: 'GET' });
   ok('GET doc/archive 返回 405', getArchive.status === 405, `status=${getArchive.status}`);
 
-  const traversal = await request('/api/memo/doc/update', {
+  const traversal = await request('/api/forever/doc/update', {
     method: 'POST',
     body: { rel: '../escape.md', body: 'x' },
   });
   ok('越界路径（../）被拒', traversal.status !== 200 && String(traversal.body.error ?? '').includes('非法路径'), traversal.body.error);
-  const absolute = await request('/api/memo/doc/update', {
+  const absolute = await request('/api/forever/doc/update', {
     method: 'POST',
     body: { rel: 'C:/Windows/win.ini', body: 'x' },
   });
   ok('绝对路径被拒', absolute.status !== 200, absolute.body.error);
 
-  const stale = await request('/api/memo/doc/update', {
+  const stale = await request('/api/forever/doc/update', {
     method: 'POST',
     body: { rel, title: '改标题', baseUpdatedAt: anchored - 1 },
   });
   ok('过期版本锚返回 stale 且不写盘', stale.body.value?.ok === false && stale.body.value?.reason === 'stale', stale.body.value?.reason);
 
-  const updated = await request('/api/memo/doc/update', {
+  const updated = await request('/api/forever/doc/update', {
     method: 'POST',
     body: { rel, title: '验收用档案-v7（改过）', body: '# 新正文\n\n改了一句话。', baseUpdatedAt: anchored },
   });
@@ -282,7 +282,7 @@ console.log('\n【6】U6 皮层：Markdown 阅读 + 原地改 / 归档');
   ok('标题也换了', String(afterUpdate.meta.title).includes('改过'));
   ok('新版本锚比旧的大', Number(afterUpdate.meta.updatedAt) > anchored);
 
-  const archived = await request('/api/memo/doc/archive', {
+  const archived = await request('/api/forever/doc/archive', {
     method: 'POST',
     body: { rel, baseUpdatedAt: Number(afterUpdate.meta.updatedAt), reason: '验收归档' },
   });
@@ -294,7 +294,7 @@ console.log('\n【6】U6 皮层：Markdown 阅读 + 原地改 / 归档');
   const days = await readdir(archRoot);
   ok('archive/<day>/ 下确实有文件', days.length > 0, days.join(','));
 
-  ok('前端注册了两个写路由地址', client.includes("docUpdate: 'api/memo/doc/update'") && client.includes("docArchive: 'api/memo/doc/archive'"));
+  ok('前端注册了两个写路由地址', client.includes("docUpdate: 'api/forever/doc/update'") && client.includes("docArchive: 'api/forever/doc/archive'"));
   ok('0 处 dangerouslySetInnerHTML', !clientCode.includes('dangerouslySetInnerHTML'));
   ok('有安全的 Markdown → HTML（mdInlineHtml / markdownHtml）',
     client.includes('function mdInlineHtml(text)') && client.includes('function markdownHtml(src)'));

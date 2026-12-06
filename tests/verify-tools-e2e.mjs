@@ -2,7 +2,7 @@
  * 端到端：把 buildTools 真正跑起来（假 store），验三件事：
  *   1. 三次不同查询 → 第 5 次被预算挡住，措辞是「没查」不是「没有」
  *   2. 重复查询 → 回放，且不占新预算
- *   3. 回执 → /api/memo/activity 那个 ledger 里真的攒出了记录
+ *   3. 回执 → /api/forever/activity 那个 ledger 里真的攒出了记录
  *
  * 跑法：
  *   node verify-tools-e2e.mjs
@@ -23,7 +23,7 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-// ── 假 store：只要能支撑 memo_search 的最小面 ────────────────────────
+// ── 假 store：只要能支撑 forever_search 的最小面 ────────────────────────
 const DOCS = [
   {
     rel: 'work/心跳面板.md',
@@ -76,8 +76,8 @@ const settings = { ...DEFAULT_SETTINGS, searchRoundCap: 3 }; // 压到 3 次方�
 const ledger = new SearchLedger();
 const tools = buildTools({ store: () => store, getSettings: () => settings, saveSettings: async (p) => p, ledger });
 const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
-const search = byName.memo_search;
-const read = byName.memo_read;
+const search = byName.forever_search;
+const read = byName.forever_read;
 
 const ctx = { session: { id: 'sess-e2e' } };
 const run = async (args, c = ctx) => {
@@ -150,7 +150,7 @@ const e2 = await run({ query: '   ' }, emptyCtx);
 ok('纯空白也算空查询', e2.value.state === 'empty');
 
 console.log('\n【7】2026-11-26：会话 id 必须从 agent.id 取（这行曾经漏改）');
-// DSH 现在把会话挂在 agent.id 上。memo_search 以前只认 session.id / sessionId，
+// DSH 现在把会话挂在 agent.id 上。forever_search 以前只认 session.id / sessionId，
 // 于是 sid 恒为 undefined：所有窗口共用 (no-session) 桶，额度退化成「整个进程
 // 一共 3 次且永不清零」，回合栏也永远看不到检索记录。这条断言就是锁那一行。
 {
@@ -243,7 +243,7 @@ console.log('\n【11】命中余温钩子时，返回值必须能过 JSON（2026
   const store2 = { ...store, async loadEpisodes() { return { episodes: [momentEp], lines: 1 }; } };
   const ledger2 = new SearchLedger();
   const tools2 = buildTools({ store: () => store2, getSettings: () => settings, saveSettings: async (p) => p, ledger: ledger2 });
-  const s2 = Object.fromEntries(tools2.map((t) => [t.name, t])).memo_search;
+  const s2 = Object.fromEntries(tools2.map((t) => [t.name, t])).forever_search;
   const value = await s2.execute({ query: '心跳' }, { agent: { id: 'sess-moment' } });
   ok('命中了余温钩子', value.episodes.length === 1, `${value.episodes.length} 条`);
   ok('没有 undefined 键', !hasUndefined(value));

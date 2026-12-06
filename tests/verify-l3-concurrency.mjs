@@ -12,7 +12,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { buildTools } from '../lib/tools.js';
 import { DEFAULT_SETTINGS } from '../lib/model.js';
 import { SearchLedger } from '../lib/budget.js';
@@ -29,9 +29,9 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-l3-conc-'));
+const dir = await mkdtemp(join(tmpdir(), 'forever-l3-conc-'));
 try {
-  const store = await new MemoStore({ dir, log: () => {} }).init();
+  const store = await new ForeverStore({ dir, log: () => {} }).init();
   const id = 'e_concurrent01';
   await store.appendEpisode({
     id,
@@ -53,7 +53,7 @@ try {
     saveSettings: async (p) => p,
     ledger: new SearchLedger(),
   });
-  const search = tools.find((t) => t.name === 'memo_search');
+  const search = tools.find((t) => t.name === 'forever_search');
   const run = (sid) => search.execute({ query: '糖醋排骨', layers: ['l3'] }, { session: { id: sid } });
 
   const [a, b] = await Promise.all([run('sess-a'), run('sess-b')]);

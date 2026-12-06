@@ -14,14 +14,14 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { DEFAULT_SETTINGS } from '../lib/model.js';
 import { searchDocs, tierOf } from '../lib/recall.js';
 import { SearchLedger } from '../lib/budget.js';
 import { renderWriteContract } from '../lib/contract.js';
 import { ALWAYS_ON } from '../lib/tool-gate.js';
 
-const DIR = process.env.MEMO_DIR || join(homedir(), '.dsh', 'memo');
+const DIR = process.env.FOREVER_DIR || join(homedir(), '.dsh', 'forever');
 const settings = { ...DEFAULT_SETTINGS };
 
 let pass = 0;
@@ -36,7 +36,7 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const store = await new MemoStore({ dir: DIR }).init();
+const store = await new ForeverStore({ dir: DIR }).init();
 const docs = await store.listCortex({ withBody: true });
 console.log(`\n皮层：${docs.length} 篇，共 ${docs.reduce((n, d) => n + (d.bodyChars ?? 0), 0)} 字符`);
 console.log(`分档线：低 <${settings.searchScoreLow} / 中 <${settings.searchScoreMid} / 其余 high\n`);
@@ -44,7 +44,7 @@ console.log(`分档线：低 <${settings.searchScoreLow} / 中 <${settings.searc
 // ── 1. 分档 ────────────────────────────────────────────────────────
 console.log('【1】检索分档');
 const noTier = { ...settings, searchScoreLow: 1, searchScoreMid: 2 }; // 相当于不分档
-const queries = ['检索', '心跳', 'memo', '插件', '客户端', '归档', '预算', '心跳面板', '截图工具', '日程提醒'];
+const queries = ['检索', '心跳', 'forever', '插件', '客户端', '归档', '预算', '心跳面板', '截图工具', '日程提醒'];
 let sumBefore = 0;
 let sumAfter = 0;
 let sumFiltered = 0;
@@ -134,13 +134,13 @@ const contract = renderWriteContract(settings);
 // ── 2026-11-09：判据腾回了各自工具的说明 ──
 //
 // 那天用分词器量出：注入里「近况」那行 92% 的词，在常驻工具说明里已经出现过。
-// 四区的字段名、寿命、条数，`memo_encode` 的说明本来就每轮随工具表发出去。
+// 四区的字段名、寿命、条数，`forever_encode` 的说明本来就每轮随工具表发出去。
 // 所以四区细节从这段移走了，注入从 955 降到 358。
 //
 // 断言跟着改：**测「判据还在不在系统里」，不是「在哪个字符串里」。**
 // 只要那两个工具是常驻的（always-on），它的说明每轮都看得见 —— 等价。
-ok('含 L3 判据入口', contract.includes('memo_encode') || ALWAYS_ON.includes('memo_encode'));
-ok('含两区', ['present', 'moment'].every((z) => ALWAYS_ON.includes('memo_encode')) && !contract.includes('zone=diary'));
+ok('含 L3 判据入口', contract.includes('forever_encode') || ALWAYS_ON.includes('forever_encode'));
+ok('含两区', ['present', 'moment'].every((z) => ALWAYS_ON.includes('forever_encode')) && !contract.includes('zone=diary'));
 // 2026-11-15：日记区删了，那条「用回忆的口吻写日记」跟着失去载体（它的教训归 L4）。
 // 现在锚的是**分界**：L3 只写当下和余温，其余进档案。
 ok('含「L3 只写当下和我们」', contract.includes('L3 只写两样') && contract.includes('「当下」'));

@@ -18,7 +18,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 
-import { MemoStore } from './lib/store.js';
+import { ForeverStore } from './lib/store.js';
 import { DEFAULT_SETTINGS, isGenericTrigger, localDay } from './lib/model.js';
 import { tokenize, buildSupersedeIndex, normRel } from './lib/recall.js';
 
@@ -28,11 +28,11 @@ const argOf = (name, fallback = '') => {
 };
 
 const dataDir = resolve(
-  argOf('dir', process.env.DSH_HOME ? join(process.env.DSH_HOME, 'memo') : join(homedir(), '.dsh', 'memo')),
+  argOf('dir', process.env.DSH_HOME ? join(process.env.DSH_HOME, 'forever') : join(homedir(), '.dsh', 'forever')),
 );
 const outPath = resolve(argOf('out', join(process.cwd(), `L4-inventory-${localDay()}.md`)));
 
-const store = await new MemoStore({ dir: dataDir }).init();
+const store = await new ForeverStore({ dir: dataDir }).init();
 const docs = await store.listCortex({ withBody: true });
 const routes = await store.readRoutes();
 const built = await store.buildRoutes();
@@ -69,7 +69,7 @@ const THEMES = [
   ['检索', /检索|搜索|打分|分档|召回|RAG|BM25|同义词|向量/i],
   ['心跳', /心跳|beat|调度|能量/i],
   ['面板 / UI', /面板|界面|视觉|动效|主题|css|布局|面板/i],
-  ['记忆系统', /记忆|memo|FOREVER|galaxy|mnemon/i],
+  ['记忆系统', /记忆|forever|FOREVER|galaxy|mnemon/i],
   ['人格 / 说话', /人格|人设|心声|颜文字|口头|称呼|文风|说话|对话层/i],
   ['拍照 / 形象', /拍照|自拍|立绘|画风|头像|生图|形象/i],
   ['DSH 插件', /DSH|插件|profile|安装|市场|打包|pnpm/i],

@@ -11,11 +11,11 @@ import { mkdtemp, rm, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { DEFAULT_SETTINGS, localDay } from '../lib/model.js';
 import { createProposal, listProposals } from '../lib/proposals.js';
 import { appendUsage } from '../lib/usage.js';
-import { scanStaleEpisodes, scanDreams, scanDeadRoutes, scanRouteConflicts, scanDuplicates, scanDeadAssertions } from '../lib/dream.js';
+import { scanStaleEpisodes, scanDreams, scanDeadRoutes, scanRouteConflicts, scanDuplicates, scanDeadAssertions, scanContractOneshot, scanContractDrift } from '../lib/dream.js';
 import { openDream, noteDreamProposal, noteDreamSkip, listDreams } from '../lib/dream-report.js';
 import { dreamDueAt, renderDreamNudge } from '../lib/dream-schedule.js';
 
@@ -31,11 +31,11 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-dream-'));
+const dir = await mkdtemp(join(tmpdir(), 'forever-dream-'));
 const settings = { ...DEFAULT_SETTINGS, dataDir: dir };
 
 try {
-  const st = await new MemoStore({ dir }).init();
+  const st = await new ForeverStore({ dir }).init();
 
   console.log('\n【1】两扇门，两把锁');
   const noDraft = await createProposal(settings, { title: 't', body: 'b' });
@@ -431,7 +431,7 @@ console.log('\n【16】排期：只算「到点没有」，到点也不自己做
 
   ok('不该做时注入是空的', renderDreamNudge({ due: false }) === '');
   const text = renderDreamNudge({ ...due, lastAt: noon - 8 * day });
-  ok('该做时注入有这一段', text.includes('该做梦了') && text.includes('memo_dream'), text);
+  ok('该做时注入有这一段', text.includes('该做梦了') && text.includes('forever_dream'), text);
   ok('并且说清「不做也不会坏」', text.includes('不会坏'));
 }
 
@@ -533,14 +533,14 @@ console.log('\n【9】撞词：同一个词被几篇抢，合并成一条');
 console.log('\n【10】存活断言：工具看工具表，文件看盘');
 {
   const docs = [
-    { rel: 'work/旧档案.md', title: '旧档案', body: '以前用 memo_habit 记；实现写在 lib/dream.js。' },
+    { rel: 'work/旧档案.md', title: '旧档案', body: '以前用 forever_habit 记；实现写在 lib/dream.js。' },
     { rel: 'work/别家.md', title: '别家', body: '另一个插件用 lib/imagegen.js。' },
   ];
-  const corpus = [{ rel: 'lib/contract.js', text: '// memo_habit 这个工具已经删了' }];
-  const hit = scanDeadAssertions(docs, corpus, { toolNames: ['memo_search', 'memo_dream'] });
+  const corpus = [{ rel: 'lib/contract.js', text: '// forever_habit 这个工具已经删了' }];
+  const hit = scanDeadAssertions(docs, corpus, { toolNames: ['forever_search', 'forever_dream'] });
   ok(
     '注释里出现过的死工具不再算活着',
-    hit.some((c) => c.missingSymbols.includes('memo_habit')),
+    hit.some((c) => c.missingSymbols.includes('forever_habit')),
     JSON.stringify(hit),
   );
   ok('真实存在的文件不误报', !hit.some((c) => c.missingPaths.includes('lib/dream.js')));
@@ -550,7 +550,7 @@ console.log('\n【10】存活断言：工具看工具表，文件看盘');
     {
       docs,
       codeCorpus: corpus,
-      toolNames: ['memo_search', 'memo_dream'],
+      toolNames: ['forever_search', 'forever_dream'],
       detectors: ['dead-assertion'],
     },
     Date.now(),
@@ -574,6 +574,39 @@ console.log('\n【17】梦境报告：重复候选的 ref 不是空');
     'ref 记下了 a/b',
     d?.id === id && ref.includes('work/a.md') && ref.includes('work/b.md'),
     ref,
+  );
+}
+
+console.log('\n【18】L1 只读线索：一次性 / 可能改口');
+{
+  const contract = [
+    '# 契约',
+    '<!-- 注释不参与 -->',
+    '## 记忆',
+    '- 这次先别动 lib 下的生成物',
+    '- 默认把产出落到 DSH Work，除非主人指定别处',
+    '- 别手改生成物',
+  ].join('\n');
+
+  const oneshot = scanContractOneshot(contract);
+  ok('抓到「这次」限定词', oneshot.some((x) => x.item.includes('这次先别动')));
+  ok('默认/除非的长期约定不误报', !oneshot.some((x) => x.item.includes('DSH Work')));
+  ok('注释不算契约条目', !oneshot.some((x) => x.item.includes('注释不参与')));
+
+  const docs = [{
+    rel: 'work/生成物.md',
+    title: '生成物',
+    description: '生成物会被覆盖',
+    body: '别手改生成物，事实源在档案。',
+    status: 'active',
+  }];
+  const drift = scanContractDrift(contract, docs, [], { minRatio: 0.3 });
+  ok('相关档案被带出来', drift.some((x) => x.doc?.rel === 'work/生成物.md'), JSON.stringify(drift));
+
+  const report = scanDreams({ contractText: contract, docs, episodes: [], detectors: ['stale-episode'] }, Date.now());
+  ok(
+    'leads 不进 candidates',
+    report.leads.length > 0 && report.candidates.every((c) => !String(c.kind).startsWith('contract-')),
   );
 }
 

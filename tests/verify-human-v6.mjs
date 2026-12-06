@@ -1,7 +1,7 @@
 /**
  * FOREVER 第 6 批（H1 ~ H5）的行为钉子。
  *
- *   H1 `memo_encode` 瘦身 + 三阶预写 + 当天择优覆盖
+ *   H1 `forever_encode` 瘦身 + 三阶预写 + 当天择优覆盖
  *   H2 三阶渐进模糊（不剪分句 / 回忆减速 / sticky 慢糊）
  *   H3 余温检索补原词 + 预取不误撞、能同义、追问变清楚
  *   H4 心跳注入「三零」潜台词化 + 夸奖技术词过滤
@@ -79,9 +79,9 @@ function fakeStore(rows = []) {
 const toolsOf = (store) => buildTools({ store: () => store, getSettings: () => settings, saveSettings: async (p) => p });
 const byName = (tools, name) => tools.find((t) => t.name === name);
 
-console.log('\n【H1】memo_encode 瘦身 + 三阶预写 + 择优覆盖');
+console.log('\n【H1】forever_encode 瘦身 + 三阶预写 + 择优覆盖');
 const encodeStore = fakeStore();
-const encode = byName(toolsOf(encodeStore), 'memo_encode');
+const encode = byName(toolsOf(encodeStore), 'forever_encode');
 {
   const desc = String(encode.description ?? '');
   const schemaChars = JSON.stringify(encode.parameters ?? {}).length;
@@ -162,7 +162,7 @@ const L3_ROWS = [
 ];
 {
   const store = fakeStore(L3_ROWS.map((r) => ({ ...r })));
-  const search = byName(toolsOf(store), 'memo_search');
+  const search = byName(toolsOf(store), 'forever_search');
   const run = async (query) => search.execute({ query, layers: ['l3'] }, { session: { id: 's-h3' } });
 
   const snack = await run('宵夜 约定');

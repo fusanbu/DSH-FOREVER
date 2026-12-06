@@ -16,9 +16,9 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.DSH_HOME = await mkdtemp(join(tmpdir(), 'memo-path-home-'));
+process.env.DSH_HOME = await mkdtemp(join(tmpdir(), 'forever-path-home-'));
 
-const { MemoStore, slugify, sanitizeBucketName } = await import('../lib/store.js');
+const { ForeverStore, slugify, sanitizeBucketName } = await import('../lib/store.js');
 const { expandHome } = await import('../lib/model.js');
 const { sanitizePatch } = await import('../index.js');
 
@@ -85,8 +85,8 @@ console.log('\n【4】sanitizeBucketName');
 
 console.log('\n【5】档案路径：`v1..v2` 能存能读能改能搬，越界一律拒绝');
 {
-  const root = await mkdtemp(join(tmpdir(), 'memo-path-db-'));
-  const store = await new MemoStore({ dir: root, log: () => {} }).init();
+  const root = await mkdtemp(join(tmpdir(), 'forever-path-db-'));
+  const store = await new ForeverStore({ dir: root, log: () => {} }).init();
   const created = await store.createDoc({ bucket: 'work', title: 'v1..v2 兼容说明', body: '正文' });
   ok('建档成功', created.created === true, created.rel);
   ok('文件名里的连续点已经被折掉', created.rel.endsWith('v1-v2-兼容说明.md'), created.rel);
@@ -131,8 +131,8 @@ console.log('\n【6】提案里的 rel：`v1..v2` 能过，`..` 段不能过');
 {
   const { createProposal } = await import('../lib/proposals.js');
   const { DEFAULT_SETTINGS } = await import('../lib/model.js');
-  const dbRoot = await mkdtemp(join(tmpdir(), 'memo-path-propose-'));
-  const settings = { ...DEFAULT_SETTINGS, dataDir: join(dbRoot, 'memo') };
+  const dbRoot = await mkdtemp(join(tmpdir(), 'forever-path-propose-'));
+  const settings = { ...DEFAULT_SETTINGS, dataDir: join(dbRoot, 'forever') };
   const base = { action: 'update', source: 'draft', draftIds: ['d_1'], title: 'v1..v2 那篇', body: '正文' };
 
   const legal = await createProposal(settings, { ...base, rel: 'work/v1..v2 升级说明.md' });

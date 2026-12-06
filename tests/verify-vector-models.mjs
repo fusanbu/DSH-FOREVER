@@ -96,8 +96,8 @@ function slowFetch(url, init = {}) {
   });
 }
 
-const root = await mkdtemp(join(tmpdir(), 'memo-vector-models-'));
-const dataDir = join(root, 'memo');
+const root = await mkdtemp(join(tmpdir(), 'forever-vector-models-'));
+const dataDir = join(root, 'forever');
 const modelsRoot = join(dataDir, 'vector', 'models');
 const modelDir = join(modelsRoot, 'bge-m3-onnx');
 await mkdir(dataDir, { recursive: true });
@@ -293,16 +293,16 @@ try {
         return handler(req, res).catch(reject);
       });
 
-    for (const p of ['/api/memo/vector/install', '/api/memo/vector/cancel', '/api/memo/vector/uninstall', '/api/memo/vector/stop']) {
+    for (const p of ['/api/forever/vector/install', '/api/forever/vector/cancel', '/api/forever/vector/uninstall', '/api/forever/vector/stop']) {
       const g = await request(p);
       ok(`${p} 拒绝 GET`, g.status === 405, `status=${g.status}`);
     }
     ok('GET 没触发任何动作', mark.length === 0, mark.join(','));
-    const post = await request('/api/memo/vector/install', { method: 'POST', body: { variant: 'int8', enable: true } });
+    const post = await request('/api/forever/vector/install', { method: 'POST', body: { variant: 'int8', enable: true } });
     ok('POST install 放行', post.status === 200 && mark.includes('install:int8:true'), mark.join(','));
-    const bad = await request('/api/memo/vector/install', { method: 'POST', body: { variant: 'int4' } });
+    const bad = await request('/api/forever/vector/install', { method: 'POST', body: { variant: 'int4' } });
     ok('非法 variant 被拒', bad.body?.value?.ok === false || bad.body?.ok === false);
-    const infoRes = await request('/api/memo/vector?action=local-info');
+    const infoRes = await request('/api/forever/vector?action=local-info');
     ok('GET local-info 有回执', infoRes.status === 200 && Array.isArray(infoRes.body?.value?.variants));
   }
 } finally {

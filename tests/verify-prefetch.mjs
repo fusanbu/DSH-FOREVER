@@ -12,12 +12,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { DEFAULT_SETTINGS, normKey } from '../lib/model.js';
 import { renderRoutes } from '../lib/prompt.js';
 import { prefetchHits, renderPrefetch, normQuery, weightOf, matchRoutes } from '../lib/prefetch.js';
 
-const DIR = process.env.MEMO_DIR || join(homedir(), '.dsh', 'memo');
+const DIR = process.env.FOREVER_DIR || join(homedir(), '.dsh', 'forever');
 
 let pass = 0;
 let fail = 0;
@@ -38,7 +38,7 @@ try {
   console.log('（没有 settings.json，用默认值）');
 }
 
-const store = await new MemoStore({ dir: DIR }).init();
+const store = await new ForeverStore({ dir: DIR }).init();
 // **现算**路由（不落盘）：旧文件是没有 `holders` 的旧结构，
 // 拿它测「稀有度」等于测了个寂寞 —— 这里要的是 buildRoutes 现在的产出。
 const built = await store.buildRoutes();
@@ -54,7 +54,7 @@ console.log(`  （共 ${signpost.length} 字符）\n`);
 ok('门牌非空', signpost.trim() !== '');
 // 关键词：门牌上**不许**出现档案路径，否则等于把书目又挂回门口了。
 ok('门牌不列具体档案路径', !signpost.includes('.md'));
-ok('门牌给了检索出口', signpost.includes('memo_search'));
+ok('门牌给了检索出口', signpost.includes('forever_search'));
 // 分类行不能是文件名碎片（带点/横线/下划线的那种）。
 const coverLines = signpost.split('\n').filter((l) => l.startsWith('- '));
 ok('分类行存在', coverLines.length > 0, `${coverLines.length} 类`);
@@ -89,7 +89,7 @@ ok('单个泛词不触发', t5.hits.length === 0, `${t5.hits.length} 篇`);
 // ── 渲染 ──────────────────────────────────────────────────────────
 const text = renderPrefetch(t1.hits, t1.via);
 ok('渲染带「非模型推断」的说明', text.includes('非模型推断'));
-ok('渲染只说 memo_read，不夹正文', text.includes('memo_read') && !text.includes('# '));
+ok('渲染只说 forever_read，不夹正文', text.includes('forever_read') && !text.includes('# '));
 
 // ── L3 通道：余温靠预取被想起来 ──────────────────────────────────
 console.log('\n【L3 通道】');
@@ -164,9 +164,9 @@ console.log('\n【稀有度：两字词不再人人白拿专名加分】');
   ok('两篇共用的两字词没有 +2', weightOf('部署', 2) === 2, String(weightOf('部署', 2)));
   ok('十篇共用的两字词同样没有 +2', weightOf('部署', 10) === 2, String(weightOf('部署', 10)));
 
-  const tmp = await mkdtemp(join(tmpdir(), 'memo-prefetch-'));
+  const tmp = await mkdtemp(join(tmpdir(), 'forever-prefetch-'));
   try {
-    const s2 = await new MemoStore({ dir: tmp }).init();
+    const s2 = await new ForeverStore({ dir: tmp }).init();
     await s2.createDoc({ bucket: 'work', title: '甲篇', triggers: ['部署', '甲专名'], body: '甲的正文' });
     await s2.createDoc({ bucket: 'work', title: '乙篇', triggers: ['部署', '乙专名'], body: '乙的正文' });
     const b2 = await s2.buildRoutes();

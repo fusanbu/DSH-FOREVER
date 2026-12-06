@@ -7,7 +7,7 @@
  *   · 技能名不许带 `..`、斜杠、以点开头；
  *   · 读/写落点必须真的在 `$DSH_HOME/skills` 里面；
  *   · adopt 必须拿到精确的提案 id，空 id 不再命中目录里第一个提案；
- *   · 模型侧 `memo_skill` 仍保留 adopt（授权生效），但同样走上面的校验。
+ *   · 模型侧 `forever_skill` 仍保留 adopt（授权生效），但同样走上面的校验。
  *
  * 全部用临时 DSH_HOME 与临时 dataDir，不碰真实 ~/.dsh。
  */
@@ -39,8 +39,8 @@ const ok = (name, cond, extra = '') => {
   }
 };
 
-const home = await mkdtemp(join(tmpdir(), 'memo-skill-home-'));
-const dataDir = await mkdtemp(join(tmpdir(), 'memo-skill-data-'));
+const home = await mkdtemp(join(tmpdir(), 'forever-skill-home-'));
+const dataDir = await mkdtemp(join(tmpdir(), 'forever-skill-data-'));
 process.env.DSH_HOME = home;
 const settings = { ...DEFAULT_SETTINGS, dataDir };
 
@@ -126,8 +126,8 @@ try {
     saveSettings: async () => settings,
     ledger: new SearchLedger(),
   });
-  const skillTool = tools.find((t) => t.name === 'memo_skill');
-  ok('memo_skill 还在', Boolean(skillTool));
+  const skillTool = tools.find((t) => t.name === 'forever_skill');
+  ok('forever_skill 还在', Boolean(skillTool));
   ok(
     'action 枚举里保留 adopt（主人授权）',
     Array.isArray(skillTool?.parameters?.properties?.action?.enum) &&

@@ -36,7 +36,7 @@ if ($LASTEXITCODE -ne 0) { throw '装完仍然 import 不到，看上面 pip 的
 # 模型文件也得在：<dataDir>/vector/models/bge-m3-onnx/ 下三个权重名之一。
 # 2026-11-28：量化版叫 model_quantized.onnx / model_int8.onnx，不再只认 model.onnx。
 $homeDir = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.dsh' }
-$modelDir = Join-Path $homeDir 'memo/vector/models/bge-m3-onnx'
+$modelDir = Join-Path $homeDir 'forever/vector/models/bge-m3-onnx'
 $weights = @('model_quantized.onnx', 'model_int8.onnx', 'onnx/model_quantized.onnx', 'onnx/model_int8.onnx', 'model.onnx', 'onnx/model.onnx')
 $found = $weights | Where-Object { Test-Path -LiteralPath (Join-Path $modelDir $_) } | Select-Object -First 1
 if ($found) {

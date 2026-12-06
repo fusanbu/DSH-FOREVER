@@ -103,7 +103,7 @@ async function waitDown(port, timeoutMs = 12_000) {
 // ── 先把端口定下来，再 import（LOCAL_PORT 在模块加载时读环境变量）──
 const PORT = await freePort();
 process.env.FOREVER_VECTOR_PORT = String(PORT);
-process.env.DSH_HOME = process.env.DSH_HOME || join(tmpdir(), 'dsh-memo-lifecycle-home');
+process.env.DSH_HOME = process.env.DSH_HOME || join(tmpdir(), 'dsh-forever-lifecycle-home');
 
 const {
   LOCAL_PORT,
@@ -155,7 +155,7 @@ async function killAll() {
 try {
   console.log('\n【1】权重文件名优先级与档位识别');
   {
-    const dir = await mkdtemp(join(tmpdir(), 'memo-model-'));
+    const dir = await mkdtemp(join(tmpdir(), 'forever-model-'));
     await writeFile(join(dir, 'model.onnx'), '');
     ok('只有 model.onnx → 认 fp32', resolveModelFile(dir) === join(dir, 'model.onnx') && installedVariant(dir) === 'fp32');
     await writeFile(join(dir, 'model_int8.onnx'), '');
@@ -164,7 +164,7 @@ try {
     ok('多了 model_quantized → 优先 quantized', /model_quantized\.onnx$/.test(resolveModelFile(dir)));
     await writeFile(join(dir, 'variant.json'), JSON.stringify({ variant: 'int8' }));
     ok('variant.json 优先于文件名', installedVariant(dir) === 'int8');
-    const nested = await mkdtemp(join(tmpdir(), 'memo-model-onnx-'));
+    const nested = await mkdtemp(join(tmpdir(), 'forever-model-onnx-'));
     await mkdir(join(nested, 'onnx'));
     await writeFile(join(nested, 'onnx', 'model.onnx'), '');
     ok('认 onnx/ 子目录布局', /onnx[\\/]model\.onnx$/.test(resolveModelFile(nested)));
@@ -176,7 +176,7 @@ try {
 
   console.log('\n【2】闲置自动退出，且 /health 不续命');
   {
-    ok('一个模型都没装时，ensure 不会乱拉进程', (await ensureLocalServer({ modelDir: join(tmpdir(), 'memo-nope') })).ok === false);
+    ok('一个模型都没装时，ensure 不会乱拉进程', (await ensureLocalServer({ modelDir: join(tmpdir(), 'forever-nope') })).ok === false);
     const proc = startServer(['--idle-sec', '3']);
     const health = await waitUp(PORT);
     ok('自检模式能起来', Boolean(health), health ? `pid=${health.pid}` : '');
@@ -210,7 +210,7 @@ try {
 
   console.log('\n【4】父进程没了跟着走');
   {
-    const helper = await mkdtemp(join(tmpdir(), 'memo-parent-'));
+    const helper = await mkdtemp(join(tmpdir(), 'forever-parent-'));
     const helperFile = join(helper, 'parent.mjs');
     // 这个「父进程」自己拉起 python 并把自己的 pid 告诉它，1.2 秒后自己退。
     await writeFile(helperFile, `
@@ -273,7 +273,7 @@ setTimeout(() => process.exit(0), 1200);
   {
     // 2026-11-28 实机抓到的坑：status() 改成只读后，hybridSearchDocs 只认 ready，
     // 于是 standby 被当成「不可用」，语义召回静默跳过、进程也永远不被叫醒。
-    const dataDir = await mkdtemp(join(tmpdir(), 'memo-hybrid-'));
+    const dataDir = await mkdtemp(join(tmpdir(), 'forever-hybrid-'));
     const { syncIndex } = await import('../lib/vector-index.js');
     const { hybridSearchDocs } = await import('../lib/vector-recall.js');
     const docs = [{

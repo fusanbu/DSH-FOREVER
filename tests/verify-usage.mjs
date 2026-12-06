@@ -22,7 +22,7 @@ const ok = (name, cond, extra = '') => {
   else { fail += 1; console.log(`  ✗ ${name}${extra ? `  ${extra}` : ''}`); }
 };
 
-const dataDir = await mkdtemp(join(tmpdir(), 'memo-usage-'));
+const dataDir = await mkdtemp(join(tmpdir(), 'forever-usage-'));
 const settings = { dataDir };
 try {
   console.log('\n【1】追加与分文件');

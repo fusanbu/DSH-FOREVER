@@ -10,7 +10,7 @@
  *   4. 「重启」时两段式加载能顺着指针找回新目录，且新目录里的旧 `dataDir` 覆盖不了指针；
  *   5. 真跑一遍 `apply()`：切目录后 store 真的搬过去了（临时文件 + 注入的东西都在新根上）。
  *
- * 全程用 os.tmpdir()，`DSH_HOME` 也指向临时目录 —— 不碰真实 ~/.dsh/memo。
+ * 全程用 os.tmpdir()，`DSH_HOME` 也指向临时目录 —— 不碰真实 ~/.dsh/forever。
  */
 import { mkdtemp, readFile, writeFile, mkdir, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -25,7 +25,7 @@ import {
   writeSettingsFiles,
   migrateDataDir,
 } from '../lib/settings-home.js';
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 
 let pass = 0;
 let fail = 0;
@@ -57,10 +57,10 @@ const waitFor = async (fn, ms = 4000) => {
   return false;
 };
 
-const root = await mkdtemp(join(tmpdir(), 'memo-settings-'));
+const root = await mkdtemp(join(tmpdir(), 'forever-settings-'));
 const prevHome = process.env.DSH_HOME;
 process.env.DSH_HOME = join(root, 'home');
-const defDir = () => join(root, 'home', 'memo');
+const defDir = () => join(root, 'home', 'forever');
 
 try {
   // ── 1. 六个开关 ────────────────────────────────────────────────────
@@ -110,7 +110,7 @@ try {
 
   // ── 5. 搬家：指针 + 新目录完整设置 ────────────────────────────────
   console.log('\n【5】改 dataDir → 默认目录只留指针');
-  const customA = join(root, 'memo-A');
+  const customA = join(root, 'forever-A');
   await mkdir(join(customA, 'cortex', 'work'), { recursive: true });
   await writeFile(join(customA, 'cortex', 'work', '搬家样本.md'), '---\ntitle: 搬家样本\n---\n\n正文\n', 'utf8');
 
@@ -149,10 +149,10 @@ try {
 
   // ── 8. 搬家规则 ───────────────────────────────────────────────────
   console.log('\n【8】搬家规则：空目录复制 / 父子目录拒绝');
-  const from = join(root, 'memo-from');
+  const from = join(root, 'forever-from');
   await mkdir(join(from, 'cortex', 'work'), { recursive: true });
   await writeFile(join(from, 'cortex', 'work', '旧档案.md'), '旧内容', 'utf8');
-  const to = join(root, 'memo-to');
+  const to = join(root, 'forever-to');
   const copied = await migrateDataDir(from, to, {});
   ok('空目标 → 复制成功', copied === true);
   const copiedBody = await readFile(join(to, 'cortex', 'work', '旧档案.md'), 'utf8').catch(() => null);
@@ -186,8 +186,8 @@ try {
     get() {
       return undefined;
     },
-    systemPrompt: { section: () => ({ dispose() {} }) },
-    tools: { register: () => () => {} },
+    systemPrompt: { section: () => ({ dispose() {} }), context: () => ({ dispose() {} }) },
+    tools: { register: () => () => {}, guard: () => () => {} },
     webServer: {
       register: (r) => {
         handlers.set(r.path, r.handler);
@@ -200,10 +200,10 @@ try {
   ok('store 起在 dataDir 指定的目录', started, dataB);
   ok('L1 建在自定义目录', await exists(join(dataB, 'semantic', 'USER.md')));
   ok('默认目录没有被当成数据根（没有 cortex）', !(await exists(join(boot2.dir, 'cortex'))));
-  ok('设置了路由处理器', handlers.has('/api/memo/config'));
+  ok('设置了路由处理器', handlers.has('/api/forever/config'));
 
   // 先在 B 里写一篇档案，等下切目录时要被搬走
-  const storeB = await new MemoStore({ dir: dataB }).init();
+  const storeB = await new ForeverStore({ dir: dataB }).init();
   const doc = await storeB.createDoc({ bucket: 'work', title: '搬家样本 B', triggers: ['搬家样本'], body: '正文' });
   ok('B 目录建了一篇档案', doc.created === true, doc.rel ?? doc.reason);
 
@@ -239,7 +239,7 @@ try {
       handlers.get(path)(req, res).catch(reject);
     });
 
-  const saveReply = await post('/api/memo/config', {
+  const saveReply = await post('/api/forever/config', {
     patch: { dataDir: dataC, fuzzEnabled: false, beatStrongNegative: true, prefetchEnabled: false },
   });
   ok('保存设置成功', saveReply.ok === true, JSON.stringify(saveReply).slice(0, 160));

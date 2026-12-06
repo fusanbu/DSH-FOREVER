@@ -42,7 +42,7 @@
 
 ```mermaid
 flowchart LR
-    subgraph Health["免疫体检流 (/api/memo/health)"]
+    subgraph Health["免疫体检流 (/api/forever/health)"]
         USG["usage/YYYY-MM-DD.jsonl · search/read/consolidate/inject峰值"] --> SUM["summarizeUsage 7/14/30/90天 + P50/P95/空手率/未读"]
         DET["7大梦境检测器实时扫 + superseded + 向量清单只读核对"] --> HP["HealthPane 仪表盘 + 8格体检 + 超大档案预警"]
         SUM --> HP
@@ -50,7 +50,7 @@ flowchart LR
 
     subgraph Config["配置与信任栅栏"]
         SET["ForeverSettings 9大分组 · dirty局部补丁"] -->|"POST + 三道信任栅栏 / 403 / 405"| RT["lib/routes.js HTTP API"]
-        RT -->|"先写引导指针再写完整配置"| HOME["$DSH_HOME/memo/settings.json -> dataDir/settings.json"]
+        RT -->|"先写引导指针再写完整配置"| HOME["$DSH_HOME/forever/settings.json -> dataDir/settings.json"]
     end
 
     subgraph Vec["按需语义向量引擎 (默认关 -> 0 import)"]
@@ -84,12 +84,12 @@ flowchart LR
 
 - **设置中心（`client.js` `ForeverSettings`，宿主槽 `settings.section` `order: 34`）**：分成外观、称呼、存储、注入预算、检索、语义召回、海马体、记忆模糊化、睡眠/心跳、做梦共 9 组表单；吸底保存条基于前端 **`dirty` Set** 只发送用户真正改过的字段补丁（防止把后台正在变化的睡眠/心跳字段回写盖旧），同时提供 `重新读取`、`重建白质路由` 与零网络回退的 `放弃未保存修改`。
 - **模型路由边界澄清**：
-  - **对话模型由宿主统一管理**：[`lib/routes.js`](../../lib/routes.js) 是插件自身的 `/api/memo/*` HTTP 服务端路由，并非聊天大模型网关；每逢插件侧新建/冷恢复会话（如向导、独处室、QQ 桥接），均主动读取宿主的 `agentDefaultModel.currentSelection()` 填入 `agentOptions`，保障不同模型切换下 `{{model}}` 模板稳定生效。
+  - **对话模型由宿主统一管理**：[`lib/routes.js`](../../lib/routes.js) 是插件自身的 `/api/forever/*` HTTP 服务端路由，并非聊天大模型网关；每逢插件侧新建/冷恢复会话（如向导、独处室、QQ 桥接），均主动读取宿主的 `agentDefaultModel.currentSelection()` 填入 `agentOptions`，保障不同模型切换下 `{{model}}` 模板稳定生效。
   - **多后端路由用于向量嵌入**：[`lib/vector-provider.js`](../../lib/vector-provider.js) 针对嵌入接口提供 **`local`（本机 Python ONNX）/ `auto` / `ollama` / `openai`** 四模路由；任意 7 个相关配置项变动即自动重置生效提供方。
 - **两段式配置链与无损数据目录搬家（[`lib/settings-home.js`](../../lib/settings-home.js)）**：
-  - 为打破「设置里存着 `dataDir`，而加载设置又要先知道 `dataDir`」的先鸡先蛋死结，系统固定保留 `$DSH_HOME/memo/settings.json` 作为**引导指针入口**——一旦用户修改自定义 `dataDir`，落盘时会**先**在默认目录写单字段指针 `{ "dataDir": "..." }`，再在目标目录写完整设置（且加载时故意忽略目标文件内的 `dataDir` 防止目录来回跳）。
+  - 为打破「设置里存着 `dataDir`，而加载设置又要先知道 `dataDir`」的先鸡先蛋死结，系统固定保留 `$DSH_HOME/forever/settings.json` 作为**引导指针入口**——一旦用户修改自定义 `dataDir`，落盘时会**先**在默认目录写单字段指针 `{ "dataDir": "..." }`，再在目标目录写完整设置（且加载时故意忽略目标文件内的 `dataDir` 防止目录来回跳）。
   - `migrateDataDir` 搬家时主动拒绝互为父/子目录，目标已含 `cortex/` 或 `semantic/` 时直接安全挂载不覆盖；否则使用自研 `copyTree` 整棵复制完毕后才通过 `rebindStore` 热切换store 并重建 L2 与索引。
-- **三道 HTTP 信任栅栏（[`lib/routes.js`](../../lib/routes.js)）**：所有 `/api/memo/*` 请求依次经受 ① 宿主 `connection.requestRejection(req)`（使用安全的 `ctx.get('connection', false)` 避开 cordis 代理异常）→ ② 本地兜底校回环地址、`Origin` 同源及 `Sec-Fetch-Site !== 'cross-site'` → ③ 不通过一律 `403`；写路由严格要求 `POST`（非 POST 返回 `405` 防 CSRF）且限制请求体 `<= 1 MB`。
+- **三道 HTTP 信任栅栏（[`lib/routes.js`](../../lib/routes.js)）**：所有 `/api/forever/*` 请求依次经受 ① 宿主 `connection.requestRejection(req)`（使用安全的 `ctx.get('connection', false)` 避开 cordis 代理异常）→ ② 本地兜底校回环地址、`Origin` 同源及 `Sec-Fetch-Site !== 'cross-site'` → ③ 不通过一律 `403`；写路由严格要求 `POST`（非 POST 返回 `405` 防 CSRF）且限制请求体 `<= 1 MB`。
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
@@ -128,14 +128,15 @@ powershell -ExecutionPolicy Bypass -File .\repair-vector-env.ps1
 <h3 align="center">10.5 快速安装、数据目录树、备份与隐私边界</h3>
 <br/>
 
-- **零运行依赖安装（[`package.json`](../../package.json) & [`cordis.patch.yml`](../../cordis.patch.yml)）**：插件要求 `node >= 20`、除了 `peerDependencies`（`@deepseek-ai/cordis`）外**零第三方业务依赖**；`cordis.patch.yml` 将 `{ id: memo, name: dsh-forever }` 注入 DSH 主束后即可随宿主热加载。
-- **固定存储拓扑（默认 `$DSH_HOME/memo`，可配根不可随意改子目录）**：
+- **零运行依赖安装（[`package.json`](../../package.json) & [`cordis.patch.yml`](../../cordis.patch.yml)）**：插件要求 `node >= 20`、除了 `peerDependencies`（`@deepseek-ai/cordis`）外**零第三方业务依赖**；`cordis.patch.yml` 将 `{ id: forever, name: dsh-forever }` 注入 DSH 主束后即可随宿主热加载。
+- **固定存储拓扑（默认 `$DSH_HOME/forever`，可配根不可随意改子目录）**：
 
 ```text
 $DSH_HOME/
-├── AGENTS.md                 # L0 基因正文（DSH 原生注入，插件只读，向导仅空白写一次）
+├── genome/genome.md           # L0 基因正文（FOREVER system section，插件只读，向导仅空白写一次）
+├── AGENTS.md                  # DSH 全局工作区指令（人格迁走后只留迁移指针）
 ├── skills/<slug>/SKILL.md    # S 轴工坊采纳落盘的正式技能
-└── memo/                     # 默认 dataDir（可搬家；默认位置保留引导 pointer）
+└── forever/                     # 默认 dataDir（可搬家；默认位置保留引导 pointer）
     ├── settings.json         # 全量设置（或搬家后的单字段 dataDir 指针）
     ├── semantic/USER.md      # L1 契约正文 + 最多 20 份 USER.md.bak-*（KEEP = 20）
     ├── index/triggers.json   # L2 白质路由（宿主从 L4 聚合，禁止手改）
@@ -155,7 +156,7 @@ $DSH_HOME/
 - **备份、卸载与密码隐私红线**：
   - **三线备份留痕**：L1 在模型追加/重写前自动生成带毫秒后缀的 `.bak-*` 并由 `KEEP = 20` 修剪只留最近 20 份；L4 删除均迁往 `archive/` 不物理销毁；S1 技能覆盖前将旧版存入 `workshop/versions/`。
   - **零密码框硬保证**：**QQ 从不收密码**（全程扫码或内核快捷登录），整套前端 `client.js` 中**不存在任何 `type="password"` 输入框**（专门由回归测试守卫）；全界面唯一使用遮掩样式的框是设置页的「第三方向量接口 API Key」（`vectorApiKey`），它与 QQ 毫无关系、绝不进入任何提示词，采用普通 `type="text"` 配合 CSS 圆点（`WebkitTextSecurity: 'disc'`）遮挡，仅在请求 `openai` 兼容 embedding 接口的请求头中使用。
-  - **无损卸载**：关闭或卸载 `dsh-forever` 时自动触发 `stopLocalServer()` 与 QQ 进程停机，绝不会删掉 `$DSH_HOME/memo` 中的记忆遗产，随时重装即可接回全部档案与配置。
+  - **无损卸载**：关闭或卸载 `dsh-forever` 时自动触发 `stopLocalServer()` 与 QQ 进程停机，绝不会删掉 `$DSH_HOME/forever` 中的记忆遗产，随时重装即可接回全部档案与配置。
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>

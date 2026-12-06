@@ -2,23 +2,24 @@
  * dsh-forever —— 宿主半侧。
  *
  * 仿生五层记忆：
- *   L0 基因   $DSH_HOME/AGENTS.md（DSH 原生）  只读展示；注入由宿主负责，插件不写
+ *   L0 基因   genome/genome.md（FOREVER 自己的）  只读；插件拼进 system，模型没有写口
  *   L1 契约   semantic/USER.md                  每轮注入、有预算
  *   L2 白质   index/triggers.json               由 L4 frontmatter 聚合，不手写
  *   L3 海马体 episodic/*.jsonl                  不进注入、会褪色
  *   L4 皮层   cortex/<bucket>/*.md              永不注入、永不衰减
  *
  * 设计里最重要的一条：**单一写者**。
- *   L0 只有主人能改（插件没有写 L0 的路径，也不注入它）
- *   L1 由模型写（memo_contract）
+ *   L0 只有主人能改（插件、面板、模型工具都没有写 L0 的路径；工具层还有一道
+ *      genome-guard 兜住通用写文件工具）
+ *   L1 由模型写（forever_contract）
  *   L2 只由宿主从 L4 聚合，任何一方都不许手写
- *   L3 只由编码过程追加（memo_encode / 再巩固）
- *   L4 由巩固过程建（memo_consolidate）
+ *   L3 只由编码过程追加（forever_encode / 再巩固）
+ *   L4 由巩固过程建（forever_consolidate）
  *
  * 零依赖：不 import zod。profile 的 node_modules 里没有它，
  * import 失败会让整个 DSH 起不来。
  */
-import { MemoStore } from './lib/store.js';
+import { ForeverStore, genomeMissingState, GENOME_MISSING_NOTICE } from './lib/store.js';
 import { DEFAULT_SETTINGS, THEMES, CORE_STYLES, dataDirOf } from './lib/model.js';
 import {
   settingsPathOf,
@@ -27,6 +28,7 @@ import {
   migrateDataDir,
 } from './lib/settings-home.js';
 import { buildTools } from './lib/tools.js';
+import { resolveGenomeGuard } from './lib/genome-guard.js';
 import { renderContractLayer, renderRoutes, renderPersonTrack, lastDrop } from './lib/prompt.js';
 import { appendInject } from './lib/usage.js';
 // 做梦的排期与报告：宿主只算「到点没有」，不调模型（见 lib/dream-schedule.js 头注）。
@@ -62,7 +64,7 @@ export const name = 'dsh-forever';
 
 /**
  * `connection` 不写进 inject —— 它是可选服务，缺了应该走本地栅栏兜底，而不是让插件起不来。
- * `storageDomain` 也不用：MEMO 的数据是自己的目录结构，不需要宿主托管。
+ * `storageDomain` 也不用：FOREVER 的数据是自己的目录结构，不需要宿主托管。
  */
 export const inject = ['tools', 'systemPrompt', 'webServer'];
 
@@ -409,14 +411,14 @@ export function presenceLine({ dshAt = 0, qqAt = 0, now = Date.now(), user = '�
 export function apply(ctx, config = {}) {
   const log = (msg) => {
     try {
-      ctx.logger?.info?.(`[memo] ${msg}`);
+      ctx.logger?.info?.(`[forever] ${msg}`);
     } catch {
       /* 日志失败不能影响主流程 */
     }
   };
   const warn = (msg) => {
     try {
-      ctx.logger?.warn?.(`[memo] ${msg}`);
+      ctx.logger?.warn?.(`[forever] ${msg}`);
     } catch {
       /* 同上 */
     }
@@ -546,7 +548,7 @@ export function apply(ctx, config = {}) {
    */
   const rebindStore = async (dir) => {
     try {
-      const next = await new MemoStore({ dir, log }).init();
+      const next = await new ForeverStore({ dir, log }).init();
       const built = await next.buildRoutes();
       await next.saveRoutes(built.routes);
       store = next;
@@ -563,7 +565,7 @@ export function apply(ctx, config = {}) {
     }
   };
 
-  /** @type {MemoStore | null} */
+  /** @type {ForeverStore | null} */
   let store = null;
 
   /**
@@ -692,7 +694,7 @@ export function apply(ctx, config = {}) {
           }
         }
 
-        store = await new MemoStore({ dir, log }).init();
+        store = await new ForeverStore({ dir, log }).init();
         if (disposed) return;
 
         // 旧状态是 10 分制：迁移时把精神按 ×10 放到 100 分制，别让她一升级就「困了」。
@@ -769,7 +771,7 @@ export function apply(ctx, config = {}) {
       }
       store = null;
     };
-  }, 'memo: store + routes');
+  }, 'forever: store + routes');
 
   // ── 工具 ───────────────────────────────────────────────────────────
   //
@@ -788,7 +790,7 @@ export function apply(ctx, config = {}) {
       ledger,
       // 惰性取：beatFacade 定义在后面，注册时还不存在。
       beatFacade: () => beatFacade,
-      // 向量服务：memo_search 在字面检索之后用它补语义候选（开关关着就是空操作）。
+      // 向量服务：forever_search 在字面检索之后用它补语义候选（开关关着就是空操作）。
       vectorService,
     });
     const disposers = defs
@@ -803,13 +805,24 @@ export function apply(ctx, config = {}) {
       toolGate?.disposeAll();
       toolGate = null;
     };
-  }, 'memo: tools');
+  }, 'forever: tools');
+
+  // L0 人格文件的工具层护栏（见 lib/genome-guard.js）。
+  //
+  // 为什么单开一个 effect：`ctx.tools.guard()` 是**单调拒绝**，注册在本插件的
+  // context 上、对所有 agent（含子代理）生效，卸载插件时由 effect 一起撤掉。
+  // 它拦的是通用写文件工具（write/edit/pwsh/bash/run_code），和 FOREVER 自己的
+  // 写入口无关 —— 那一条（向导）另外由 writeGenomeOnce 守。
+  ctx.effect(
+    () => ctx.tools.guard((exec) => resolveGenomeGuard(exec, () => store?.genomePath)),
+    'forever: genome guard',
+  );
 
   /**
    * 把闸门的增删同步到「临时工具」那条注入。
    *
    * 只增不删的话就会出现最坏的那种不一致：工具已经撤了，注入还在十分钟里
-   * 告诉模型「给你了 memo_dream」—— 它照着调，得到一个「没有这个工具」。
+   * 告诉模型「给你了 forever_dream」—— 它照着调，得到一个「没有这个工具」。
    */
   const syncGateNotice = (r) => {
     if (!r) return;
@@ -844,9 +857,27 @@ export function apply(ctx, config = {}) {
   // 为什么用轮询不用 fs.watch：Windows 上编辑器普遍「写临时文件再改名」，
   // watch 会漏事件；漏一次就等于整轮注入旧内容，而且完全没有迹象。
   //
-  // L0 不在这里：基因正文已经交给 DSH 原生的 `$DSH_HOME/AGENTS.md`，
-  // 由宿主直接读进上下文。插件再注入一遍就是双重注入（2026-10-29 定）。
-  const injection = { contractLayer: '', routes: '', contract: '', person: '', self: '', dream: '' };
+  // ── 2026-12-06：L0 基因搬回来了 ──
+  //
+  // 以前把人格放在 DSH 的 `$DSH_HOME/AGENTS.md`，由宿主注入成 user 消息。
+  // 那是工作区指令的通道：会被压缩，压缩后还会重注入、漂到历史尾部。
+  // 人格是每轮都要、几乎不变的东西，应该在 system 里。
+  // 现在正文在 `genome/genome.md`，和 L1 一样由 5 秒轮询读进同步缓存。
+  //
+  // `genomeMissing` 专门标「迁移过、但文件没了/被清空」：
+  // 新装也是空的，可那是正常状态（向导会来写）；迁移之后又空，就是故障，
+  // 必须在 system 里说出来，不能让 L0 静默消失、她还照常演一个没有底的人格。
+  const injection = {
+    genome: '',
+    genomeMissing: false,
+    genomeNotice: '',
+    contractLayer: '',
+    routes: '',
+    contract: '',
+    person: '',
+    self: '',
+    dream: '',
+  };
   /**
    * 心跳开口那一轮才拼上去的「他最后说的」（2026-11-10 主人定）。
    *
@@ -1290,7 +1321,7 @@ export function apply(ctx, config = {}) {
       slot.at = Date.now();
       // ── 预取浮现 = 一次回想（2026-11-28 第 6 批）──
       //
-      // 余温在预取里先以模糊的「余韵」露面；主人一追问，`memo_search` 会读
+      // 余温在预取里先以模糊的「余韵」露面；主人一追问，`forever_search` 会读
       // `ledger.asksOf` 决定该清楚几档。不在这里记一笔的话，第一次追问拿到的
       // 还是同样模糊的那句 —— 像没听见。
       //
@@ -1472,7 +1503,7 @@ export function apply(ctx, config = {}) {
    *   · 困倦 → 眼皮沉、脑子慢半拍；
    *   · 睡着 → 睡得深不深、大概什么时候醒（不带数字，保留唤醒工具提示）。
    *
-   * 数字照旧留在 `memo_beat status` 与面板里 —— 给开发者看数据，给演员看潜台词。
+   * 数字照旧留在 `forever_beat status` 与面板里 —— 给开发者看数据，给演员看潜台词。
    */
   const lifeLineOf = (state, now = Date.now()) => {
     const phase = String(state?.phase || 'awake');
@@ -1495,7 +1526,7 @@ export function apply(ctx, config = {}) {
                 : '差不多快睡饱了';
       const wakeText =
         wakeAt > 0 ? (leftMin <= 0 ? '，快要自然醒了' : leftMin < 30 ? '，快自然醒了' : '，过一阵会自然醒') : '';
-      return `睡着中，${how}${wakeText}；想醒就 \`memo_beat action=wake\``;
+      return `睡着中，${how}${wakeText}；想醒就 \`forever_beat action=wake\``;
     }
     // 旧状态没有 awakeAt：拿最后一次开口/结算时间兜底，别显示成「刚醒」。
     const awakeAt =
@@ -1677,7 +1708,24 @@ export function apply(ctx, config = {}) {
     // 先记 rev 再读：读的中间有写入时，下一轮会发现 rev 变了而重读一次。
     // 反过来「读完再记」的话，读一半的旧内容会被当成最新，一直用到下次别的写入。
     const revBefore = store.rev;
-    const [contract, routes] = await Promise.all([store.readContract(), store.readRoutes()]);
+    const [genome, contract, routes, agents] = await Promise.all([
+      store.readGenome(),
+      store.readContract(),
+      store.readRoutes(),
+      store.readAgentsGlobal(),
+    ]);
+    injection.genome = String(genome.text ?? '').trim();
+    // 迁移之后人格文件又空了：这不是「新装还没写」，是丢了。
+    // 新装的 AGENTS.md 里没有迁移指针，所以这里不会误报。
+    const migratedGone = genomeMissingState(genome, agents);
+    const wasMissing = injection.genomeMissing;
+    injection.genomeMissing = migratedGone;
+    injection.genomeNotice = migratedGone ? GENOME_MISSING_NOTICE : '';
+    if (migratedGone && !wasMissing) {
+      warn(`L0 缺失：${genome.path} 不存在或为空，但 AGENTS.md 仍是迁移指针`);
+    } else if (!migratedGone && wasMissing) {
+      warn('L0 已恢复：genome.md 重新读到内容');
+    }
     injection.contractLayer = renderContractLayer(contract, settings);
     injection.routes = renderRoutes(routes, settings);
     // 写入契约是纯静态文本，不吃 IO，但放在这里统一刷新 ——
@@ -1809,7 +1857,7 @@ export function apply(ctx, config = {}) {
         if (settings.beatEnabled || asleepNow) selfLines.push(renderSelfState(currentHeart, lifeLineOf(beat, now)));
         injection.self = selfLines.join('\n');
         // 「他最后说的」不再并进来（2026-11-10）—— 它只在心跳开口那一轮拼，
-        // 见 memo-self 那个 context 的 text()。这里先把原料算好存着。
+        // 见 forever-self 那个 context 的 text()。这里先把原料算好存着。
         saidLineNow = lastSaidContext(beat, now);
       } catch (err) {
         warn(`心跳注入刷新失败：${err?.message ?? err}`);
@@ -1897,9 +1945,22 @@ export function apply(ctx, config = {}) {
     const timer = setInterval(refreshInjection, 5000);
     timer?.unref?.();
 
+    // L0 基因：人格。**排在 L1 之前** —— 它最稳定、也最该被先读到。
+    // 只读：插件不提供写口；正文在 genome/genome.md，主人直接改文件。
+    // 它不参与压缩（system 节点 0），所以「她是谁」不会在长会话里被摘要稀释。
+    //
+    // 正文为空时退回 `genomeNotice`：人格迁移后丢了，必须让模型看见这个事实；
+    // 新装（AGENTS.md 没有迁移指针）notice 也是空串，宿主不会凭空插一段。
+    const dg = ctx.systemPrompt.section({
+      name: 'forever-genome',
+      order: 204,
+      interpolate: false,
+      text: () => injection.genome || injection.genomeNotice,
+    });
+
     // L1 契约 / L2 白质：各自有预算，超了记账（lastDrop）。
     const d1 = ctx.systemPrompt.section({
-      name: 'memo-contract-layer',
+      name: 'forever-contract-layer',
       order: 205,
       // 记忆正文里可能冒出 `{{...}}` / `${{...}}`；不让宿主做模板替换，否则整轮崩。
       interpolate: false,
@@ -1907,26 +1968,33 @@ export function apply(ctx, config = {}) {
     });
 
     const d2 = ctx.systemPrompt.section({
-      name: 'memo-routes',
+      name: 'forever-routes',
       order: 206,
       interpolate: false,
       text: () => injection.routes,
     });
 
-    // 人物线：关于人的那一小块。**排在白质之后、契约之前** ——
-    // 读完「有哪些档案」，自然接「这个人最近怎么样」，再自然接「什么时候该写新的」。
-    // 没有内容时 text() 返回空串，宿主不会凭空插一段空标题。
-    const dp = ctx.systemPrompt.section({
-      name: 'memo-person',
-      order: 207,
-      interpolate: false,
-      text: () => injection.person,
-    });
+    // 人物线：关于人的那一小块。
+    //
+    // ── 为什么放 runtime context 而不是 system（2026-12-06 主人定）──
+    // 它每分钟重算一次时间标签（「N 分钟前」）、满 4 小时还会退场。
+    // 留在 system 里的话，order 207 一变，后面的写入契约、做梦提示全都得重算，
+    // 前缀缓存白丢。而它本身不是「规则」、是「这个人最近怎么样」——按轮注入、
+    // 可被压缩的尾部上下文，正合适。顺序放在最前：先读人，再读临时工具与自己。
+    const dp =
+      typeof ctx.systemPrompt?.context === 'function'
+        ? ctx.systemPrompt.context({
+            name: 'forever-person',
+            order: 880,
+            interpolate: false,
+            text: () => injection.person,
+          })
+        : () => {};
 
     // 写入契约：告诉模型何时存、存哪层。
     // 原来在 207，人物线插进来后顺延到 208 —— 它仍是最后一块，紧挨着「该写什么」。
     const d3 = ctx.systemPrompt.section({
-      name: 'memo-contract',
+      name: 'forever-contract',
       order: 208,
       interpolate: false,
       text: () => injection.contract,
@@ -1935,7 +2003,7 @@ export function apply(ctx, config = {}) {
     // 该做梦了：只在到点那几天非空。**排在契约之后** ——
     // 「什么时候该写」之后接着「什么时候该整理」，读起来是同一件事的下一步。
     const ddream = ctx.systemPrompt.section({
-      name: 'memo-dream',
+      name: 'forever-dream',
       order: 209,
       interpolate: false,
       text: () => injection.dream,
@@ -1948,7 +2016,7 @@ export function apply(ctx, config = {}) {
     const dq =
       typeof ctx.systemPrompt?.context === 'function'
         ? ctx.systemPrompt.context({
-            name: 'memo-prefetch',
+            name: 'forever-prefetch',
             order: 900,
             interpolate: false,
             text: (assembleCtx) => (isPrivateScope(assembleCtx?.scope) ? '' : prefetchText(assembleCtx)),
@@ -1966,7 +2034,7 @@ export function apply(ctx, config = {}) {
     const dself =
       typeof ctx.systemPrompt?.context === 'function'
         ? ctx.systemPrompt.context({
-            name: 'memo-self',
+            name: 'forever-self',
             order: 890,
             interpolate: false,
             text: (assembleCtx) => {
@@ -1985,7 +2053,7 @@ export function apply(ctx, config = {}) {
     const dgate =
       typeof ctx.systemPrompt?.context === 'function'
         ? ctx.systemPrompt.context({
-            name: 'memo-gate',
+            name: 'forever-gate',
             order: 885,
             interpolate: false,
             text: () => {
@@ -2002,7 +2070,7 @@ export function apply(ctx, config = {}) {
     const dimp =
       typeof ctx.systemPrompt?.context === 'function'
         ? ctx.systemPrompt.context({
-            name: 'memo-impulse',
+            name: 'forever-impulse',
             order: 895,
             interpolate: false,
             text: (assembleCtx) => {
@@ -2209,7 +2277,7 @@ export function apply(ctx, config = {}) {
       offAgentError?.();
       offAgentStatus?.();
     };
-  }, 'memo: injection');
+  }, 'forever: injection');
 
   // ── QQ 通道 ────────────────────────────────────────────────────────
   //
@@ -3303,7 +3371,7 @@ export function apply(ctx, config = {}) {
     //
     // 真库上量出来的一对：`sleep reason:tool` 之后 4.6 秒又来一条
     // `sleep reason:decided`，计划 12 小时被后面那条覆盖成另一次 wakeAt。
-    // 原因是 `memo_beat sleep` 不给 beatBusy 置位，而调度器可能正有一轮
+    // 原因是 `forever_beat sleep` 不给 beatBusy 置位，而调度器可能正有一轮
     // tick 跑在独处室里；它回来看到「还醒着」也判断要睡。
     // 已经睡着了就别再睡一遍：不重排 wakeAt、不写日志、不动精神。
     if (String(state.phase || 'awake') === 'asleep') {
@@ -3408,7 +3476,7 @@ export function apply(ctx, config = {}) {
    *   · 困了 → `rollDrowsySleep` 每 tick 掷一次（见 beatTick）
    *   · 说了晚安 → `planGoodnightSleep` 排一个 `pendingSleepAt`（见 noteOwnWords）
    *
-   * `[睡 8h]` 的解析没有删：主动开口那一轮和 `memo_beat sleep` 还在用。
+   * `[睡 8h]` 的解析没有删：主动开口那一轮和 `forever_beat sleep` 还在用。
    */
 
   const beatTick = async ({ force = false, wake = false } = {}) => {
@@ -3578,7 +3646,7 @@ export function apply(ctx, config = {}) {
       //   a) 说了晚安 → pendingSleepAt 到点（10~15 分钟），由 tick 查表。
       //   b) 精神掉到困倦线以内 → 掷骰子。
       // a 先于 b：晚安是明确的意图，不该被骰子改期或取消。
-      // force（面板「现在催一下」/ memo_beat tick）是**主人主动叫她说话**，
+      // force（面板「现在催一下」/ forever_beat tick）是**主人主动叫她说话**，
       // 那一下不能判成「她睡了」—— 排查心跳通不通时最不需要的意外。
       // 排期不清，下一个正常 tick 照样会睡。
       //
@@ -4421,7 +4489,7 @@ export function apply(ctx, config = {}) {
       void stopQq({ stopProcess: true });
       qq.manager = null;
     };
-  }, 'memo: qq channel');
+  }, 'forever: qq channel');
 
   // ── 心跳调度器 ────────────────────────────────────────────────────
   //
@@ -4448,7 +4516,7 @@ export function apply(ctx, config = {}) {
         heartbeatKick = null;
       }
     };
-  }, 'memo: heartbeat');
+  }, 'forever: heartbeat');
 
   // ── HTTP 路由 ──────────────────────────────────────────────────────
   ctx.effect(() => {
@@ -4466,9 +4534,9 @@ export function apply(ctx, config = {}) {
     return () => {
       dispose?.();
     };
-  }, 'memo: routes');
+  }, 'forever: routes');
 
   // 诊断快照：模块级导出，不给 ctx 塞属性 ——
   // cordis 的 ctx 是 proxy，往上面赋未 declare 的键会抛 `cannot set property without provide`。
-  // 真要看状态走 memo_stats 工具，或者 /api/memo/overview。
+  // 真要看状态走 forever_stats 工具，或者 /api/forever/overview。
 }

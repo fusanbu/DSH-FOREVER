@@ -12,7 +12,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { DEFAULT_SETTINGS } from '../lib/model.js';
 import { buildTools } from '../lib/tools.js';
 import { SearchLedger } from '../lib/budget.js';
@@ -24,9 +24,9 @@ const ok = (name, cond, extra = '') => {
   else { fail += 1; console.log(`  ✗ ${name}${extra ? `  ${extra}` : ''}`); }
 };
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-admission-'));
+const dir = await mkdtemp(join(tmpdir(), 'forever-admission-'));
 try {
-  const store = await new MemoStore({ dir }).init();
+  const store = await new ForeverStore({ dir }).init();
   const settings = { ...DEFAULT_SETTINGS, dataDir: dir };
   // 先放一篇「旧版」，标题和触发词都和新写的很像
   await store.createDoc({
@@ -49,7 +49,7 @@ try {
     saveSettings: async (p) => p,
     ledger: new SearchLedger(),
   });
-  const consolidate = tools.find((t) => t.name === 'memo_consolidate');
+  const consolidate = tools.find((t) => t.name === 'forever_consolidate');
   const res = await consolidate.execute(
     {
       episodeId: 'e_admission_test',

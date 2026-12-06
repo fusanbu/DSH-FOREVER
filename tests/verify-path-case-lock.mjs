@@ -8,7 +8,7 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MemoStore, writeTextAtomic } from '../lib/store.js';
+import { ForeverStore, writeTextAtomic } from '../lib/store.js';
 
 let pass = 0;
 let fail = 0;
@@ -27,9 +27,9 @@ if (process.platform !== 'win32') {
   process.exit(0);
 }
 
-const dir = await mkdtemp(join(tmpdir(), 'memo-case-'));
+const dir = await mkdtemp(join(tmpdir(), 'forever-case-'));
 try {
-  const s = await new MemoStore({ dir, log: () => {} }).init();
+  const s = await new ForeverStore({ dir, log: () => {} }).init();
   const made = await s.createDoc({
     bucket: 'work',
     title: '大小写档案',

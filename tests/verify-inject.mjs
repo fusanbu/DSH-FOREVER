@@ -1,20 +1,20 @@
 /**
  * 注入链路回归：用真实数据目录跑一遍各道注入的渲染，确认预算与丢弃记账还对。
  *
- * L0 已交给 DSH 原生的 `$DSH_HOME/AGENTS.md`（2026-10-29），所以这里只验证
- * 「读到的是 AGENTS.md、内容非空」，不再渲染/预算它。
+ * L0 现在由 FOREVER 自己注入 system（`genome/genome.md`，2026-12-06），
+ * 所以这里验证「读到的是 genome.md、内容非空」，并确认它和其他块一样关了插值。
  *
  *   node verify-inject.mjs
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
-import { MemoStore } from '../lib/store.js';
+import { ForeverStore } from '../lib/store.js';
 import { DEFAULT_SETTINGS } from '../lib/model.js';
 import { renderContractLayer, renderRoutes, injectionReport } from '../lib/prompt.js';
 import { renderWriteContract } from '../lib/contract.js';
 
-const DIR = process.env.MEMO_DIR || join(homedir(), '.dsh', 'memo');
+const DIR = process.env.FOREVER_DIR || join(homedir(), '.dsh', 'forever');
 
 let pass = 0;
 let fail = 0;
@@ -30,7 +30,7 @@ try {
   console.log('（没有 settings.json，用默认值）');
 }
 
-const store = await new MemoStore({ dir: DIR }).init();
+const store = await new ForeverStore({ dir: DIR }).init();
 
 const genome = await store.readGenome();
 const contract = await store.readContract();
@@ -56,15 +56,15 @@ console.log(`\n预算：契约层 ${settings.contractBudget} / L2 ${settings.l2B
 console.log(`实发：契约层 ${h.length} / L2 ${r.length} / 人物线 ${person.length} / 写入契约 ${c.length}`);
 console.log(`常驻合计 ${total} 字符，写入契约占 ${(ratio * 100).toFixed(1)}%\n`);
 
-ok('L0 读的是 AGENTS.md', String(genome.path ?? '').endsWith('AGENTS.md'), genome.path);
-ok('L0 非空', genome.text.trim().length > 0, `${genome.text.length} 字符（由 DSH 原生注入，插件不设预算）`);
+ok('L0 读的是 genome.md', String(genome.path ?? '').endsWith('genome.md'), genome.path);
+ok('L0 非空', genome.text.trim().length > 0, `${genome.text.length} 字符（由 FOREVER 注入 system）`);
 ok('契约层没有超预算', h.length <= settings.contractBudget + 200, `${h.length}，丢 ${report.l1.dropped} 行`);
 ok('L2 没有超预算', r.length <= settings.l2Budget + 200, `${r.length}，丢 ${report.l2.dropped} 类`);
 // 2026-11-05：L2 从「每篇一行的触发词表」改成「分类门牌」以后，
 // 「还有 N 篇没列」这条尾巴不再适用 —— 门牌本来就不列篇。
 // 现在要守的是两件事：分类没被预算挤掉，以及**必须给检索出口**。
 ok('L2 门牌列出了全部分类', report.l2.dropped === 0, `丢 ${report.l2.dropped} 类`);
-ok('L2 指了检索出口', r.includes('memo_search'));
+ok('L2 指了检索出口', r.includes('forever_search'));
 // 契约上限从**写死的 1200** 改成**比例**（2026-11-04），历史：25% → 30% → 52%。
 //
 // 为什么一直是比例：固定数字迟早要调，而「抬上限」这个动作本身就是失控的开始
@@ -91,19 +91,20 @@ for (const line of c.split('\n').slice(0, 6)) console.log(`  ${line}`);
 // section / context 做严格的 `{{name}}` 变量替换。记忆正文、预取摘录、主人原话
 // 里只要冒出一个未知的 `{{foo}}` 或 `${{...}}`，整轮每一步都会 throw。
 //
-// 这 9 块必须全部关掉插值。这里直接读 index.js 的注册源码做静态断言 ——
+// 这 10 块必须全部关掉插值。这里直接读 index.js 的注册源码做静态断言 ——
 // apply() 一调就会起定时器、读真实数据目录，不适合在单测里完整跑一遍。
 const indexSrc = await readFile(new URL('../index.js', import.meta.url), 'utf8');
 const injectBlocks = [
-  ['memo-contract-layer', 'section'],
-  ['memo-routes', 'section'],
-  ['memo-person', 'section'],
-  ['memo-contract', 'section'],
-  ['memo-dream', 'section'],
-  ['memo-prefetch', 'context'],
-  ['memo-self', 'context'],
-  ['memo-gate', 'context'],
-  ['memo-impulse', 'context'],
+  ['forever-genome', 'section'],
+  ['forever-contract-layer', 'section'],
+  ['forever-routes', 'section'],
+  ['forever-person', 'context'],
+  ['forever-contract', 'section'],
+  ['forever-dream', 'section'],
+  ['forever-prefetch', 'context'],
+  ['forever-self', 'context'],
+  ['forever-gate', 'context'],
+  ['forever-impulse', 'context'],
 ];
 let blockFail = 0;
 for (const [name] of injectBlocks) {
@@ -115,8 +116,10 @@ for (const [name] of injectBlocks) {
     console.log(`  ✗ ${name} 没带 interpolate: false`);
   }
 }
-ok('9 个注入块全部 interpolate: false', blockFail === 0, blockFail === 0 ? '9/9' : `${9 - blockFail}/9`);
-ok('注入块数量没漂（仍是 9 个）', injectBlocks.length === 9);
+ok('10 个注入块全部 interpolate: false', blockFail === 0, blockFail === 0 ? '10/10' : `${10 - blockFail}/10`);
+ok('注入块数量没漂（仍是 10 个）', injectBlocks.length === 10);
+ok('L0 注入块只注册一次', (indexSrc.match(/name: 'forever-genome'/g) ?? []).length === 1);
+ok('L0 排在 L1 之前', indexSrc.indexOf("name: 'forever-genome'") < indexSrc.indexOf("name: 'forever-contract-layer'"));
 
 console.log(`\n===== ${pass} 通过 / ${fail} 失败 =====`);
 process.exit(fail === 0 ? 0 : 1);
