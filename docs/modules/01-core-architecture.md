@@ -1,39 +1,73 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <strong>01 核心架构</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./05-white-matter.md">05 白质</a><br/>
-  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">10 免疫与部署</a>
+  <strong>00 全局架构/跨层引擎/系统全景</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./02-heartbeat.md">01 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">02 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">03 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">04 白质</a><br/>
+  <a href="./06-hippocampus.md">05 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">06 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">07 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">08 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">09 免疫与部署</a>
 </p>
 
-<h1 align="center">01 · 全局架构与跨层核心引擎</h1>
+<h1 align="center">00 · 全局架构 · 跨层引擎 ·系统全景</h1>
 
 <p align="center">
-  <sub>跨所有页签的共用底层 · 存储布局 · 上下文装配 · 混合检索与预取 · 工具门控与回合账本</sub>
+  <sub>这一页讲不受页签具体分类的全局架构例如：共用底层 · 存储布局方式 · 上下文装配明细 · 混合检索与预取功能 · 工具的门控 · 每轮回合账本</sub>
 </p>
 
 > [!NOTE]
-> - **对应界面**：跨全部 9 个主功能页签 + 对话下方「本回合记忆栏（`ForeverTurnTail`）」
-> - **核心职责**：五层存储与单一写者、原子排队写、动静上下文装配、二级后台预取、BM25F + 向量 RRF 混合检索、10 工具按需门控与检索预算
-> - **核心源码**：[`index.js`](../../index.js) · [`lib/model.js`](../../lib/model.js) · [`lib/store.js`](../../lib/store.js) · [`lib/prompt.js`](../../lib/prompt.js) · [`lib/prefetch.js`](../../lib/prefetch.js) · [`lib/recall.js`](../../lib/recall.js) · [`lib/synonyms.js`](../../lib/synonyms.js) · [`lib/vector-recall.js`](../../lib/vector-recall.js) · [`lib/tool-gate.js`](../../lib/tool-gate.js) · [`lib/budget.js`](../../lib/budget.js)
+> - **对应界面**：底层架构没有具体页面 + 每轮对话下方LLM侧会多出一个「本回合记忆栏（`ForeverTurnTail`）」
+> - **职责明细**：五层存储与单一写者、原子排队写、动静上下文装配、二级后台预取、BM25F + 向量 RRF 混合检索、10项工具按需门控以及检索预算
+> - **对应源码**：[`index.js`](../../index.js) · [`lib/model.js`](../../lib/model.js) · [`lib/store.js`](../../lib/store.js) · [`lib/prompt.js`](../../lib/prompt.js) · [`lib/prefetch.js`](../../lib/prefetch.js) · [`lib/recall.js`](../../lib/recall.js) · [`lib/synonyms.js`](../../lib/synonyms.js) · [`lib/vector-recall.js`](../../lib/vector-recall.js) · [`lib/tool-gate.js`](../../lib/tool-gate.js) · [`lib/budget.js`](../../lib/budget.js)
 
 <!-- 插图就绪后，把图片放进 docs/images/01-core.png 并取消下面注释 -->
 <!-- <p align="center"><img src="../images/01-core.png" alt="核心架构与回合记忆栏示意图" width="92%" /></p> -->
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">核心效果</h3>
+<h3 align="center">核心目的</h3>
 <br/>
 
-- **长期记忆不爆上下文**：只有每轮必需的人格、硬契约、分类门牌与几小时内的「当下」进入常驻系统提示；L4 皮层档案即使攒到数百篇也**永不整篇注入**，只靠预取与检索按需拉出。
-- **命中稳准、拒绝对空编造**：用户消息进收件箱时在本地微秒级撞词预取并贴在上下文末尾（不破坏前缀 Prompt Cache）；模型主动查询走 **BM25F 全文 + 查询侧同义词 + 可选向量 RRF 融合**；无结果时显式区分「真没找到 / 额度已用完未执行 / 本会话已回放」，避免模型因看不出区别而产生幻觉。
-- **并发长跑不丢档、过程透明**：五层严格贯彻单一写者原则与同路径排队原子写，避免心跳轮询读到半截 JSON；对话下方「本回合记忆栏」实时显示本轮系统预取与模型实际读写行为。
+- **长期记忆不爆上下文**：区分好每个模块动静分配，不可压缩且置顶的进System Prompt，当前轮次需要但是往后轮次不太重要，可以被压缩且在中部非重点注意力区也没关系的进尾部Runtime Context；另外 L4 皮层档案**永不整篇注入**，只靠预取与检索按需拉出。
+  > <details>
+  > <summary>System Prompt详情（系统提示词是永远置顶且不被压缩）</summary>
+  >
+  > 1. <kbd>memo-genome（来源genome.md）</kbd> 对应L0基因页，负责给TA形象，注入在系统提示词，特点是模型侧没有写入和修改权限，可以放性格语气自我定位等（类似Codex那个回复风格、亲切热情程度调整的功能）
+  > 2. <kbd>memo-contract-layer（来源USER.md）</kbd> 对应L1反射页，负责约束工作，注入在系统提示词，特点是模型会自行书写，你也可以手动添加（类似Codex的全局工作记忆Agents.md，其实DSH也有这个功能，至于我为什么要拆出一个独立的USER.md会在03反射页详情再讲）
+  > 3. <kbd>memo-routes（来源triggers.json）</kbd> 对应L2白质页，只会注入「有哪些类别 + 代表词」的分类门牌，具体的不会注入档案路径，这个功能是和检索相关的（制作的时候参考了Claude Code的渐进式披露，分桶+预取的灵感，差异的地方会在L2白质页展开说）
+  > 4. <kbd>memo-contract（来源contract.js）</kbd> 没有具体的对应页，是记忆应该「何时存、存在哪、红线」的说明
+  > 5. <kbd>memo-dream（特殊）</kbd> 这个和上面几条长期注入的不同，这是一段很简短的工具指令类提示，只有在「梦境」该整理维护记忆的时候会注入一次，没到做梦时间不会注入此条
+  >
+  > </details>
+    > <details>
+  > <summary>Runtime Context详情（DSH自己的快照+Forever提供的五块）</summary>
+  >
+  > 1. <kbd>memo-person</kbd> 会把「当下」记录的简述注入，最多只注入2条
+  > 2. <kbd>memo-gate</kbd> 临时的工具提示，主要影响按需调用功能的注入，比如做梦提示/草稿箱/技能工坊等，需要使用他们的时候会注入一次，10分钟后安静
+  > 3. <kbd>memo-self</kbd> 涉及拟人化功能，心跳tick是每5秒计算一次heartSnapshot，用来算出醒着多久、心率、累不累；而renderSelfState会把这些内容压成一句不带具体数值的短描述。它会在你发出信息的那一刻进行拼装然后按轮冻结快照，这一轮内它就算更新了也只是本地状态更新不会再投递给LLM。大小非常少仅仅一句话，你可以理解成给模型的舞台剧一句话剧本。详情会在L1心跳页展开说。
+  > 4. <kbd>memo-impulse</kbd> 此项正常聊天不注入不占用，涉及拟人化体验，实际作用是给TA主动开口找你的时候提高活人感的。
+  > 5. <kbd>memo-prefetch</kbd> 本轮的预取清单，你发出会话的时候会在本地根据你会话的内容进行 全库撞词 + BM25F + L3语义，检索出可能相关的2~3篇内容，提供最简短的摘要放在拼装最后，模型如果判断需要正文则要 memo_read 二次取，由 agent/inbox/inserted 事件触发，全程纯本地内存，只要几微秒；具体的预取详情和使用情况会显示在每轮的本回合记忆账本中（独处室不会注入此项，独处功能涉及L1心跳，请在L1页面查看）做这个的主要原因是因为索引没放进上下文，因为文档多了会容易发生截断；所以让索引回磁盘，每轮用原话撞一次几乎零成本。
+  >
+  > </details>
+
+- **命中稳准、拒绝对空编造**：用户消息进收件箱时在本地微秒级撞词预取并贴在上下文末尾（不破坏前缀 Prompt Cache）；模型主动查询则走 **BM25F 全文 + 查询侧同义词 + 可选向量 RRF 融合**；无结果时显式区分「真没找到 / 查询次数已用完未执行 / 本会话已回放」，避免模型因看不出区别而产生幻觉
+  > <details>
+  > <summary>暂无展开</summary>
+  >
+  > 暂无
+  >
+  > </details>
+- **并发长跑不丢档且过程透明**：严格贯彻单一写者原则与同路径排队原子写，避免心跳轮询读到半截 JSON；对话下方「本回合记忆栏」会实时显示本轮系统预取与模型实际查、读写等行为。
+  > <details>
+  > <summary>暂无展开</summary>
+  >
+  > 暂无
+  >
+  > </details>
+
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
