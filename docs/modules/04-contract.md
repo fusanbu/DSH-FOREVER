@@ -1,18 +1,18 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <a href="./01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <strong>04 反射</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./05-white-matter.md">05 白质</a><br/>
-  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">10 免疫与部署</a>
+  <a href="./01-core-architecture.md">00 全局架构/跨层引擎/系统全景</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./02-heartbeat.md">01 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">02 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>03 反射</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">04 白质</a><br/>
+  <a href="./06-hippocampus.md">05 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">06 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">07 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">08 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">09 免疫与部署</a>
 </p>
 
-<h1 align="center">04 · 反射页：L1 行为契约与写入纪律</h1>
+<h1 align="center">03 · 反射页：L1 行为契约与写入纪律</h1>
 
 <p align="center">
   <sub>无家可归且说得清代价的行为边界 · 1200 字预算与丢行账本 · 20 份自动备份 · 跨层写入契约</sub>
@@ -70,7 +70,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">4.1 L1 行为契约准入四判据与淘汰机制</h3>
+<h3 align="center">3.1 L1 行为契约准入四判据与淘汰机制</h3>
 <br/>
 
 FOREVER 里有两份名称相近但职责截然不同的「契约」：一份是用户和模型共同维护的 **L1 行为契约**（`semantic/USER.md`，`order: 205`），另一份是插件内置的 **写入契约**（[`lib/contract.js`](../../lib/contract.js)，`order: 208`）。对于 L1 行为契约，2026-11-09 确立了明确的准入口径：
@@ -90,7 +90,7 @@ FOREVER 里有两份名称相近但职责截然不同的「契约」：一份是
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">4.2 预算裁剪、丢行记账与自动备份</h3>
+<h3 align="center">3.2 预算裁剪、丢行记账与自动备份</h3>
 <br/>
 
 - **1200 字预算与无声截断防护（[`lib/prompt.js`](../../lib/prompt.js) `renderContractLayer`）**：
@@ -104,7 +104,7 @@ FOREVER 里有两份名称相近但职责截然不同的「契约」：一份是
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">4.3 写入契约（order: 208）与比例守卫</h3>
+<h3 align="center">3.3 写入契约（order: 208）与比例守卫</h3>
 <br/>
 
 早先迁移完成后皮层曾出现「有工具但零新增」的空转现象，因为常驻上下文里没有任何文本告诉模型**什么时候应该调工具**；而 L3 在 2026-10-27 也曾把「刚刚写了 L4」写成废话钩子。[`lib/contract.js`](../../lib/contract.js) 的 `renderWriteContract` 在 `order: 208`（紧挨当下之后）用极简篇幅补齐了这一环：
@@ -119,7 +119,7 @@ FOREVER 里有两份名称相近但职责截然不同的「契约」：一份是
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">4.4 反射页交互与工具接口</h3>
+<h3 align="center">3.4 反射页交互与工具接口</h3>
 <br/>
 
 - **反射页（`client.js` `ContractPane`）**：
@@ -140,9 +140,9 @@ FOREVER 里有两份名称相近但职责截然不同的「契约」：一份是
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./03-genome-wizard.md">← 上一页：03 基因</a>
+  <a href="./03-genome-wizard.md">← 上一页：02 基因</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
   <a href="../../README.md">返回首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="./05-white-matter.md">下一页：05 白质 →</a>
+  <a href="./05-white-matter.md">下一页：04 白质 →</a>
 </p>

@@ -1,18 +1,18 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <a href="./01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <strong>03 基因</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./05-white-matter.md">05 白质</a><br/>
-  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">10 免疫与部署</a>
+  <a href="./01-core-architecture.md">00 全局架构/跨层引擎/系统全景</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./02-heartbeat.md">01 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>02 基因</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">03 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">04 白质</a><br/>
+  <a href="./06-hippocampus.md">05 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">06 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">07 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">08 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">09 免疫与部署</a>
 </p>
 
-<h1 align="center">03 · 基因页与首次向导：L0 只读底座与冷启动拆解</h1>
+<h1 align="center">02 · 基因页与首次向导：L0 只读底座与冷启动拆解</h1>
 
 <p align="center">
   <sub>L0 系统常驻人格（genome.md）· 模型零写权限 · 首次冷启动向导 · 同会话重拆与失败诊断</sub>
@@ -61,7 +61,7 @@ flowchart TD
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">3.1 L0 基因存储边界与只读铁律</h3>
+<h3 align="center">2.1 L0 基因存储边界与只读铁律</h3>
 <br/>
 
 - **落在数据目录，不重复注入**：[`lib/store.js`](../../lib/store.js) 的 `genomePath` 固定解析为 `<dataDir>/genome/genome.md`；FOREVER 在 [`index.js`](../../index.js) 里注册 `forever-genome`（`order: 204`）把它拼进 system prompt。`$DSH_HOME/AGENTS.md` 不再承载人格，只放 DSH 工作区指令/迁移指针——宿主注入它时不会和人格撞成双份。
@@ -72,7 +72,7 @@ flowchart TD
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">3.2 首次向导拆解引擎与安全约束</h3>
+<h3 align="center">2.2 首次向导拆解引擎与安全约束</h3>
 <br/>
 
 首次向导（[`lib/wizard.js`](../../lib/wizard.js)）只在 `genomeEmpty && contractEmpty` **同时成立**时由后端判定 `needed: true` 触发，防止老用户清空其中一侧后误把向导按钮放出来覆盖旧档案。
@@ -88,7 +88,7 @@ flowchart TD
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">3.3 同会话迭代重拆与失败诊断</h3>
+<h3 align="center">2.3 同会话迭代重拆与失败诊断</h3>
 <br/>
 
 一次模型拆解常常偏长或混进旧工具规则，[`lib/wizard.js`](../../lib/wizard.js) 对「重拆」和「故障排查」做了精细化工程隔离：
@@ -101,7 +101,7 @@ flowchart TD
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">3.4 基因页只读图谱与接口清单</h3>
+<h3 align="center">2.4 基因页只读图谱与接口清单</h3>
 <br/>
 
 - **基因页舞台（`client.js` `GenomePane`）**：
@@ -119,9 +119,9 @@ flowchart TD
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./02-heartbeat.md">← 上一页：02 心跳</a>
+  <a href="./02-heartbeat.md">← 上一页：01 心跳</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
   <a href="../../README.md">返回首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="./04-contract.md">下一页：04 反射 →</a>
+  <a href="./04-contract.md">下一页：03 反射 →</a>
 </p>

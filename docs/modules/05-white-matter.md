@@ -1,18 +1,18 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <a href="./01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <strong>05 白质</strong><br/>
-  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">10 免疫与部署</a>
+  <a href="./01-core-architecture.md">00 全局架构/跨层引擎/系统全景</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./02-heartbeat.md">01 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">02 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">03 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>04 白质</strong><br/>
+  <a href="./06-hippocampus.md">05 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">06 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">07 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">08 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">09 免疫与部署</a>
 </p>
 
-<h1 align="center">05 · 白质页：L2 分类门牌、本地预取与双视觉皮肤</h1>
+<h1 align="center">04 · 白质页：L2 分类门牌、本地预取与双视觉皮肤</h1>
 
 <p align="center">
   <sub>宿主唯一聚合 · 系统「分类门牌」· 微秒级全量撞词预取 · 轨道拨盘与脑神经星穹双皮肤</sub>
@@ -52,7 +52,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">5.1 从「词表」到「分类门牌」的范式演进</h3>
+<h3 align="center">4.1 从「词表」到「分类门牌」的范式演进</h3>
 <br/>
 
 早先白质层曾试图把「每篇档案的触发词清单」直接灌进常驻系统提示；当档案涨到数十上百篇时，单凭关键词就会消耗数万字符，只好截断甚至轮转。从 2026-11-05 起，系统将两件原本互相冲突的工作拆开（[`lib/prompt.js`](../../lib/prompt.js) `renderRoutes`）：
@@ -65,7 +65,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">5.2 触发词规范、泛词过滤与撞词冲突</h3>
+<h3 align="center">4.2 触发词规范、泛词过滤与撞词冲突</h3>
 <br/>
 
 - **磁盘位置与单一写者**：路由文件落在 `<dataDir>/index/triggers.json`（[`lib/model.js`](../../lib/model.js)），结构为 `{ generatedAt, routes: { [normKey]: { rel, title, bucket, updatedAt, holders } } }`。**禁止人工或模型手写该文件**，它随时都会被宿主从 L4 重建覆盖。
@@ -79,7 +79,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">5.3 本地微秒级预取与全量重建触发点</h3>
+<h3 align="center">4.3 本地微秒级预取与全量重建触发点</h3>
 <br/>
 
 用户发来一条非心跳消息（忽略 `heartbeat-*`、`beat-think-*`、`tidy-*`、`【独处`、`【周期性整理】` 及独处室会话 `isPrivateScope`）并触发 `agent/inbox/inserted` 时，[`lib/prefetch.js`](../../lib/prefetch.js) 会同步跑一遍热缓存 `prefetchCache` 并在当前会话分槽（上限 `50` 会话，[`index.js`](../../index.js)）中填好末尾上下文 `forever-prefetch`（`order: 900`）：
@@ -94,7 +94,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">5.4 双视觉皮肤（轨道拨盘 & 脑神经星穹）与跨页联动</h3>
+<h3 align="center">4.4 双视觉皮肤（轨道拨盘 & 脑神经星穹）与跨页联动</h3>
 <br/>
 
 `RoutePane`（[`client.js`](../../client.js)）借用 `.MM_center` 全出血舞台，仅在版本/体量签名变化或切换皮肤时重建画布，并通过 `localStorage['dsh-forever.wmSkin']` 互斥加载两套完全不同的拓扑皮肤：
@@ -110,9 +110,9 @@ flowchart LR
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./04-contract.md">← 上一页：04 反射</a>
+  <a href="./04-contract.md">← 上一页：03 反射</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
   <a href="../../README.md">返回首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="./06-hippocampus.md">下一页：06 海马体 →</a>
+  <a href="./06-hippocampus.md">下一页：05 海马体 →</a>
 </p>

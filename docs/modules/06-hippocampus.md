@@ -1,18 +1,18 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <a href="./01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./05-white-matter.md">05 白质</a><br/>
-  <strong>06 海马体</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">10 免疫与部署</a>
+  <a href="./01-core-architecture.md">00 全局架构/跨层引擎/系统全景</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./02-heartbeat.md">01 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">02 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">03 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">04 白质</a><br/>
+  <strong>05 海马体</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">06 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">07 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">08 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">09 免疫与部署</a>
 </p>
 
-<h1 align="center">06 · 海马体页：当下与余温双区、三阶模糊与记忆衰减</h1>
+<h1 align="center">05 · 海马体页：当下与余温双区、三阶模糊与记忆衰减</h1>
 
 <p align="center">
   <sub>当下 4 小时自动退场 · 余温三阶自然模糊 · 誓言 3 倍慢糊 · 一天最多一条择优覆盖 · 暗房 35mm 翻卡追忆</sub>
@@ -57,7 +57,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">6.1 双区设计、双时间轴与每分钟内存走表</h3>
+<h3 align="center">5.1 双区设计、双时间轴与每分钟内存走表</h3>
 <br/>
 
 自 2026-11-15 起，L3 彻底裁撤了容易沦为流水账的日记/待办等旧区（历史配置中的 `personFreshDays` 与 `personMaxItems` 仅作防报错兼容字段保留，已无读取方），仅保留 `ZONES = ['present', 'moment']` 两区，并以 `localDay` 本地日历落盘在 `<dataDir>/episodic/YYYY-MM-DD.jsonl`：
@@ -78,7 +78,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">6.2 三阶渐进模糊演化、誓言慢糊与原话追忆</h3>
+<h3 align="center">5.2 三阶渐进模糊演化、誓言慢糊与原话追忆</h3>
 <br/>
 
 [`lib/fuzz.js`](../../lib/fuzz.js) 把「**清晰度演化**」做成了独立于艾宾浩斯遗忘之外的正交轴。旧版靠标点逗号强行剪删分句的 `chainFuzz` 已被整套删除——现在的**三阶渐进模糊**由模型在写入那一刻顺手定好文风（**原话 `exact` → 模糊画面 `mid` → 只剩余韵 `echo`**）随钩子一同落盘，运行期只在投影展示给模型或暗房正面时切换，**磁盘上的原话 `hook` 永不篡改**：
@@ -104,7 +104,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">6.3 艾宾浩斯遗忘曲线与当天择优覆盖（overwrite）</h3>
+<h3 align="center">5.3 艾宾浩斯遗忘曲线与当天择优覆盖（overwrite）</h3>
 <br/>
 
 - **艾宾浩斯衰减数学模型（[`lib/decay.js`](../../lib/decay.js)）**：
@@ -121,7 +121,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">6.4 海马体暗房界面与关键参数总表</h3>
+<h3 align="center">5.4 海马体暗房界面与关键参数总表</h3>
 <br/>
 
 - **暗房双视图舞台（`client.js` `EpisodePane`）**：
@@ -143,9 +143,9 @@ flowchart LR
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./05-white-matter.md">← 上一页：05 白质</a>
+  <a href="./05-white-matter.md">← 上一页：04 白质</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
   <a href="../../README.md">返回首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="./07-cortex.md">下一页：07 皮层 →</a>
+  <a href="./07-cortex.md">下一页：06 皮层 →</a>
 </p>

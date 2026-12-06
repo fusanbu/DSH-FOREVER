@@ -1,18 +1,18 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <a href="./01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./05-white-matter.md">05 白质</a><br/>
-  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <strong>10 免疫与部署</strong>
+  <a href="./01-core-architecture.md">00 全局架构/跨层引擎/系统全景</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./02-heartbeat.md">01 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">02 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">03 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">04 白质</a><br/>
+  <a href="./06-hippocampus.md">05 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">06 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">07 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">08 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>09 免疫与部署</strong>
 </p>
 
-<h1 align="center">10 · 免疫页、设置中心与部署运维指南</h1>
+<h1 align="center">09 · 免疫页、设置中心与部署运维指南</h1>
 
 <p align="center">
   <sub>长期检索账本 · 8 格实时自检矩阵 · 可选向量栈与防爆内存生命周期 · 零依赖安装与隐私边界</sub>
@@ -62,7 +62,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">10.1 免疫页与长期检索账本（HealthPane & lib/usage.js）</h3>
+<h3 align="center">9.1 免疫页与长期检索账本（HealthPane & lib/usage.js）</h3>
 <br/>
 
 对话下方的 `ForeverTurnTail` 是会话重启即清的当轮快照；[`lib/usage.js`](../../lib/usage.js) 则以**只追加 JSONL** 落盘在 `<dataDir>/usage/YYYY-MM-DD.jsonl`（**永不注入、不参与检索、失败静默不拦检索**）：
@@ -79,7 +79,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">10.2 设置中心、两段式目录搬家与信任栅栏</h3>
+<h3 align="center">9.2 设置中心、两段式目录搬家与信任栅栏</h3>
 <br/>
 
 - **设置中心（`client.js` `ForeverSettings`，宿主槽 `settings.section` `order: 34`）**：分成外观、称呼、存储、注入预算、检索、语义召回、海马体、记忆模糊化、睡眠/心跳、做梦共 9 组表单；吸底保存条基于前端 **`dirty` Set** 只发送用户真正改过的字段补丁（防止把后台正在变化的睡眠/心跳字段回写盖旧），同时提供 `重新读取`、`重建白质路由` 与零网络回退的 `放弃未保存修改`。
@@ -93,7 +93,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">10.3 可选向量检索部署、防爆内存生命周期与环境修复</h3>
+<h3 align="center">9.3 可选向量检索部署、防爆内存生命周期与环境修复</h3>
 <br/>
 
 向量检索的完整设计说明可配合阅读 [`VECTOR.md`](../../VECTOR.md)；其工程铁律是**默认关（`vectorEnabled: false`）且永不阻塞或拖垮主检索**：
@@ -114,7 +114,7 @@ powershell -ExecutionPolicy Bypass -File .\repair-vector-env.ps1
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">10.4 UI 双层设计系统（Shell vs. Stage）</h3>
+<h3 align="center">9.4 UI 双层设计系统（Shell vs. Stage）</h3>
 <br/>
 
 全站前端规范沉淀于 [`DESIGN.md`](../../DESIGN.md)，实行严格的「**统一神经科学壳层（Shell）+ 模块艺术舞台白名单（Stage）**」双层治理：
@@ -125,7 +125,7 @@ powershell -ExecutionPolicy Bypass -File .\repair-vector-env.ps1
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">10.5 快速安装、数据目录树、备份与隐私边界</h3>
+<h3 align="center">9.5 快速安装、数据目录树、备份与隐私边界</h3>
 <br/>
 
 - **零运行依赖安装（[`package.json`](../../package.json) & [`cordis.patch.yml`](../../cordis.patch.yml)）**：插件要求 `node >= 20`、除了 `peerDependencies`（`@deepseek-ai/cordis`）外**零第三方业务依赖**；`cordis.patch.yml` 将 `{ id: forever, name: dsh-forever }` 注入 DSH 主束后即可随宿主热加载。
@@ -162,9 +162,7 @@ $DSH_HOME/
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./09-drawer-channels.md">← 上一页：09 她的抽屉</a>
+  <a href="./09-drawer-channels.md">← 上一页：08 她的抽屉</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
   <a href="../../README.md">返回首页</a>
-  &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="../../README.md">回到首页 →</a>
 </p>

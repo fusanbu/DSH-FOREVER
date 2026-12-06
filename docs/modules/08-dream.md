@@ -1,18 +1,18 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <a href="./01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./05-white-matter.md">05 白质</a><br/>
-  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <strong>08 梦境</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">10 免疫与部署</a>
+  <a href="./01-core-architecture.md">00 全局架构/跨层引擎/系统全景</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./02-heartbeat.md">01 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">02 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">03 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">04 白质</a><br/>
+  <a href="./06-hippocampus.md">05 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">06 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>07 梦境</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">08 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">09 免疫与部署</a>
 </p>
 
-<h1 align="center">08 · 梦境页：闭馆巡检、7 大检测器与提案终审闭环</h1>
+<h1 align="center">07 · 梦境页：闭馆巡检、7 大检测器与提案终审闭环</h1>
 
 <p align="center">
   <sub>零后台偷跑排期 · 海的梦 7 大检测器 · 人的梦草稿箱 · 成品提案与版本锚终审落盘</sub>
@@ -66,7 +66,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">8.1 闭馆做梦排期与按需唤醒（零后台偷跑）</h3>
+<h3 align="center">7.1 闭馆做梦排期与按需唤醒（零后台偷跑）</h3>
 <br/>
 
 FOREVER **坚决不允许宿主私自在后台单独拉起模型做梦**（那样会直接破坏单一写者与人为终审铁律）。[`lib/dream-schedule.js`](../../lib/dream-schedule.js) 只在每 5 秒 `refreshInjection` 循环里纯本地计算一个布尔信号 `dreamDueAt`：
@@ -77,7 +77,7 @@ FOREVER **坚决不允许宿主私自在后台单独拉起模型做梦**（那�
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">8.2 7 大检测器详解与审计账本</h3>
+<h3 align="center">7.2 7 大检测器详解与审计账本</h3>
 <br/>
 
 [`lib/dream.js`](../../lib/dream.js) 将「**检测**」与「**判断**」彻底拆开：检测器只给客观线索和证据、不做任何改动建议；每个检测器跑在独立 `try/catch` 中互不连坐，并在 [`lib/dream-report.js`](../../lib/dream-report.js) 生成的 `dreams/YYYY-MM-DD.jsonl` 里逐项写入 `{ detector, scanned, found, ms, failed? }` 审计流水——从而把「真的扫了 0 问题」与「检测器根本没跑」清晰区分开：
@@ -101,7 +101,7 @@ FOREVER **坚决不允许宿主私自在后台单独拉起模型做梦**（那�
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">8.3 草稿箱与提案制写链（7 种动作 + 版本锚）</h3>
+<h3 align="center">7.3 草稿箱与提案制写链（7 种动作 + 版本锚）</h3>
 <br/>
 
 - **人的梦草稿箱（[`lib/inbox.js`](../../lib/inbox.js)）**：每回合对话下方 `ForeverTurnTail` 提供 `记住这件事`（`capture`）/ `这是规矩`（`rule`）/ `这段留着`（`archive`）三枚接住按钮。记录只追加进 `<dataDir>/inbox/YYYY-MM-DD.jsonl`（带会话指针 `sessionId`/`since` 或正文 `<=4000` 字），**不进注入、不进检索、不占任何预算**。`findDraftsByIds` 直接全量扫描日文件，修掉了历史超过 100 条分页后旧草稿点不掉的问题。
@@ -122,7 +122,7 @@ FOREVER **坚决不允许宿主私自在后台单独拉起模型做梦**（那�
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">8.4 梦境双传送门舞台与工具清单</h3>
+<h3 align="center">7.4 梦境双传送门舞台与工具清单</h3>
 <br/>
 
 - **梦境舞台（`client.js` `DraftPane`）**：
@@ -137,9 +137,9 @@ FOREVER **坚决不允许宿主私自在后台单独拉起模型做梦**（那�
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./07-cortex.md">← 上一页：07 皮层</a>
+  <a href="./07-cortex.md">← 上一页：06 皮层</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
   <a href="../../README.md">返回首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">下一页：09 她的抽屉 →</a>
+  <a href="./09-drawer-channels.md">下一页：08 她的抽屉 →</a>
 </p>

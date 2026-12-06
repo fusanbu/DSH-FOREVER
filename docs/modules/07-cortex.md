@@ -1,18 +1,18 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <a href="./01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./05-white-matter.md">05 白质</a><br/>
-  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <strong>07 皮层</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">10 免疫与部署</a>
+  <a href="./01-core-architecture.md">00 全局架构/跨层引擎/系统全景</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./02-heartbeat.md">01 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">02 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">03 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">04 白质</a><br/>
+  <a href="./06-hippocampus.md">05 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>06 皮层</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">07 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">08 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">09 免疫与部署</a>
 </p>
 
-<h1 align="center">07 · 皮层页：L4 长期档案库、版本链与记忆工坊</h1>
+<h1 align="center">06 · 皮层页：L4 长期档案库、版本链与记忆工坊</h1>
 
 <p align="center">
   <sub>永不常驻注入的长期知识库 · 写前查重与 supersedes 取代链 · BM25F 按需深查 · S 轴技能工坊</sub>
@@ -60,7 +60,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">7.1 分桶目录规范、手写 Frontmatter 与原子写</h3>
+<h3 align="center">6.1 分桶目录规范、手写 Frontmatter 与原子写</h3>
 <br/>
 
 - **分桶目录与路径防逃逸（[`lib/store.js`](../../lib/store.js)）**：
@@ -77,7 +77,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">7.2 写前查重、supersedes 取代链与 BM25F 检索引擎</h3>
+<h3 align="center">6.2 写前查重、supersedes 取代链与 BM25F 检索引擎</h3>
 <br/>
 
 - **四大写入准则与写前查重（`forever_consolidate`，[`lib/tools.js`](../../lib/tools.js)）**：
@@ -90,7 +90,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">7.3 皮层阅读舞台（CortexPane §20）</h3>
+<h3 align="center">6.3 皮层阅读舞台（CortexPane §20）</h3>
 <br/>
 
 皮层前端引擎 `window.CORTEX`（[`client.js`](../../client.js) §20）以极低重绘开销构建了一套神经科学阅读台：
@@ -101,7 +101,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">7.4 技能工坊（S 轴 S1，非 L5）与按需工具 forever_skill</h3>
+<h3 align="center">6.4 技能工坊（S 轴 S1，非 L5）与按需工具 forever_skill</h3>
 <br/>
 
 - **为什么工坊属于平行 S 轴（[`lib/workshop.js`](../../lib/workshop.js)）**：工坊产出的是 DSH 全局可用的工作技能（`$DSH_HOME/skills/<slug>/SKILL.md`），它**不进入系统记忆注入、不参与衰减、不入记忆检索**，因此不是「第五层记忆 L5」。它仅把 L3 钩子和 L4 档案当作**引用证据 `evidence` 数组**（而非自动化回测套件），从高密度复盘里抽象出可执行规范。
@@ -113,9 +113,9 @@ flowchart LR
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./06-hippocampus.md">← 上一页：06 海马体</a>
+  <a href="./06-hippocampus.md">← 上一页：05 海马体</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
   <a href="../../README.md">返回首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="./08-dream.md">下一页：08 梦境 →</a>
+  <a href="./08-dream.md">下一页：07 梦境 →</a>
 </p>

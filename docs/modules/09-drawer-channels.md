@@ -1,18 +1,18 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <a href="./01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./02-heartbeat.md">02 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./05-white-matter.md">05 白质</a><br/>
-  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <strong>09 她的抽屉</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">10 免疫与部署</a>
+  <a href="./01-core-architecture.md">00 全局架构/跨层引擎/系统全景</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./02-heartbeat.md">01 心跳</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">02 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">03 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">04 白质</a><br/>
+  <a href="./06-hippocampus.md">05 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">06 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">07 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>08 她的抽屉</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">09 免疫与部署</a>
 </p>
 
-<h1 align="center">09 · 她的抽屉与 QQ 通道：外链抽象、无头 NapCat 与拟人收发</h1>
+<h1 align="center">08 · 她的抽屉与 QQ 通道：外链抽象、无头 NapCat 与拟人收发</h1>
 
 <p align="center">
   <sub>大脑只有一份通道只是一根线 · 免装 QQ 无头部署与扫码 · 按天房间与一周整理 · 存档与看图成本隔离</sub>
@@ -56,7 +56,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">9.1 「她的抽屉」定位与通道抽象层</h3>
+<h3 align="center">8.1 「她的抽屉」定位与通道抽象层</h3>
 <br/>
 
 - **顶栏独立入口 `她的抽屉`（`client.js` `ItemsPane`）**：抽屉里放置了代表现实交互载体的 6 个卡片入口——`微信`（`wechat`）、`QQ`（`qq`）、`电话`（`phone`）、`抖音`（`douyin`）、`B站`（`bili`）与 `钱包`（`wallet`）。目前**只有 `QQ`（`ITEM_READY = new Set(['qq'])`）真正接通了后台通道、协议进程与控制台**；其余 5 项均是界面上可提前体验拨动偏好开关（存储独立 `itemEnabled*` 布尔配置）的预留骨架，后续扩新通道只需新增实现类，不需要改动任何核心记忆层逻辑。
@@ -64,7 +64,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">9.2 无头 NapCat 自动部署、扫码登录与安全防线</h3>
+<h3 align="center">8.2 无头 NapCat 自动部署、扫码登录与安全防线</h3>
 <br/>
 
 [`lib/napcat.js`](../../lib/napcat.js) 与 [`lib/channel-onebot.js`](../../lib/channel-onebot.js) 全程零第三方依赖（基于 Node 22+ 原生全球 `WebSocket` 与原生 `fetch`/`tar`）：
@@ -79,7 +79,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">9.3 按天房间管理、回合桥接与拟人化收发节奏</h3>
+<h3 align="center">8.3 按天房间管理、回合桥接与拟人化收发节奏</h3>
 <br/>
 
 - **按天开窗的独立工作区（[`lib/room.js`](../../lib/room.js) `RoomKeeper`）**：
@@ -93,7 +93,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">9.4 QQ 多模态成本隔离与侧栏状态灯</h3>
+<h3 align="center">8.4 QQ 多模态成本隔离与侧栏状态灯</h3>
 <br/>
 
 [`lib/media.js`](../../lib/media.js) 与 [`lib/contract.js`](../../lib/contract.js) 将图片「本地留证」与「模型视觉花钱」做了物理一刀切：
@@ -110,9 +110,9 @@ flowchart LR
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./08-dream.md">← 上一页：08 梦境</a>
+  <a href="./08-dream.md">← 上一页：07 梦境</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
   <a href="../../README.md">返回首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">下一页：10 免疫与部署 →</a>
+  <a href="./10-health-deploy.md">下一页：09 免疫与部署 →</a>
 </p>

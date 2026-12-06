@@ -1,18 +1,18 @@
 <p align="center">
   <a href="../../README.md">首页</a><br/>
-  <a href="./01-core-architecture.md">01 核心架构</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <strong>02 心跳</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">03 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./04-contract.md">04 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./05-white-matter.md">05 白质</a><br/>
-  <a href="./06-hippocampus.md">06 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./07-cortex.md">07 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./08-dream.md">08 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./09-drawer-channels.md">09 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./10-health-deploy.md">10 免疫与部署</a>
+  <a href="./01-core-architecture.md">00 全局架构/跨层引擎/系统全景</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>01 心跳</strong>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./03-genome-wizard.md">02 基因</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./04-contract.md">03 反射</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./05-white-matter.md">04 白质</a><br/>
+  <a href="./06-hippocampus.md">05 海马体</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./07-cortex.md">06 皮层</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./08-dream.md">07 梦境</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./09-drawer-channels.md">08 她的抽屉</a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./10-health-deploy.md">09 免疫与部署</a>
 </p>
 
-<h1 align="center">02 · 心跳页：仿生节律、双轴情绪与主动开口</h1>
+<h1 align="center">01 · 心跳页：仿生节律、双轴情绪与主动开口</h1>
 
 <p align="center">
   <sub>四源心率模型 · 快慢双轴情绪 · 舞台剧潜台词 · 本地零成本睡眠 · 独处室主动开口决策链</sub>
@@ -85,7 +85,7 @@ flowchart LR
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">2.1 心率四源模型与快慢双轴情绪</h3>
+<h3 align="center">1.1 心率四源模型与快慢双轴情绪</h3>
 <br/>
 
 心率与情绪的核心数学模型详见专题推导文档 [`docs/心率与心情.md`](../%E5%BF%83%E7%8E%87%E4%B8%8E%E5%BF%83%E6%83%85.md)；[`lib/heart.js`](../../lib/heart.js) 中所有计算均为**点值 + 时间戳惰性重算**（不写时间序列曲线），存入 `beat/state.json`：
@@ -128,7 +128,7 @@ $$\text{HR}(t) = \text{clamp}\big(\text{tonic} + \text{tension} \times 22 + \tex
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">2.2 舞台剧潜台词注入与回合快照冻结</h3>
+<h3 align="center">1.2 舞台剧潜台词注入与回合快照冻结</h3>
 <br/>
 
 为了防止模型把心跳系统提示当成「角色面板报告」，[`lib/heart.js`](../../lib/heart.js) 的 `renderSelfState` 与 [`index.js`](../../index.js) 的 `lifeLineOf` 在动态通道 `forever-self`（`order: 890`）严格执行三零底线：
@@ -152,7 +152,7 @@ $$\text{HR}(t) = \text{clamp}\big(\text{tonic} + \text{tension} \times 22 + \tex
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">2.3 昼夜精力曲线、本地零成本睡眠与回合守卫</h3>
+<h3 align="center">1.3 昼夜精力曲线、本地零成本睡眠与回合守卫</h3>
 <br/>
 
 - **昼夜耗电与睡眠累进恢复（[`lib/heartbeat.js`](../../lib/heartbeat.js)）**：
@@ -166,7 +166,7 @@ $$\text{HR}(t) = \text{clamp}\big(\text{tonic} + \text{tension} \times 22 + \tex
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">2.4 5 分钟调度器、开口概率与一次性独处室决策链</h3>
+<h3 align="center">1.4 5 分钟调度器、开口概率与一次性独处室决策链</h3>
 <br/>
 
 [`index.js`](../../index.js) 启动后第 `25 秒` 做一次非强制首探，之后每 `5 分钟` 运行 `beatTick`；长按唤醒后第 `2.5 秒` 触发一次强制 `beatTick({ force: true, wake: true })`：
@@ -186,7 +186,7 @@ $$\text{HR}(t) = \text{clamp}\big(\text{tonic} + \text{tension} \times 22 + \tex
 
 <br/>
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
-<h3 align="center">2.5 心跳页交互、`forever_beat` 工具与关键约束</h3>
+<h3 align="center">1.5 心跳页交互、`forever_beat` 工具与关键约束</h3>
 <br/>
 
 - **面板视觉交互（`client.js` `BeatPane`）**：
@@ -215,9 +215,9 @@ $$\text{HR}(t) = \text{clamp}\big(\text{tonic} + \text{tension} \times 22 + \tex
 <p align="center"><img src="../images/divider.svg" alt="" width="100%" /></p>
 
 <p align="center">
-  <a href="./01-core-architecture.md">← 上一页：01 核心架构</a>
+  <a href="./01-core-architecture.md">← 上一页：00 全局架构</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
   <a href="../../README.md">返回首页</a>
   &nbsp;&nbsp;&nbsp;｜&nbsp;&nbsp;&nbsp;
-  <a href="./03-genome-wizard.md">下一页：03 基因 →</a>
+  <a href="./03-genome-wizard.md">下一页：02 基因 →</a>
 </p>
