@@ -21,7 +21,7 @@
 > [!NOTE]
 > - **对应界面**：底层架构没有具体页面 + 每轮对话下方LLM侧会多出一个「本回合记忆栏（`ForeverTurnTail`）」
 > - **职责明细**：五层存储与单一写者、原子排队写、动静上下文装配、二级后台预取、BM25F + 向量 RRF 混合检索、10项工具按需门控以及检索预算
-> - **对应源码**：[`index.js`](../../index.js) · [`lib/model.js`](../../lib/model.js) · [`lib/store.js`](../../lib/store.js) · [`lib/prompt.js`](../../lib/prompt.js) · [`lib/prefetch.js`](../../lib/prefetch.js) · [`lib/recall.js`](../../lib/recall.js) · [`lib/synonyms.js`](../../lib/synonyms.js) · [`lib/vector-recall.js`](../../lib/vector-recall.js) · [`lib/tool-gate.js`](../../lib/tool-gate.js) · [`lib/budget.js`](../../lib/budget.js)
+> - **对应源码**：[`index.js`](../../index.js) · [`lib/model.js`](../../lib/model.js) · [`lib/store.js`](../../lib/store.js) · [`lib/prompt.js`](../../lib/prompt.js) · [`lib/prefetch.js`](../../lib/prefetch.js) · [`lib/recall.js`](../../lib/recall.js) · [`lib/synonyms.js`](../../lib/synonyms.js) · [`lib/vector-recall.js`](../../lib/vector-recall.js) · [`lib/tool-gate.js`](../../lib/tool-gate.js) · [`lib/budget.js`](../../lib/budget.js) · [`lib/genome-guard.js`](../../lib/genome-guard.js)
 
 <!-- 插图就绪后，把图片放进 docs/images/01-core.png 并取消下面注释 -->
 <!-- <p align="center"><img src="../images/01-core.png" alt="核心架构与回合记忆栏示意图" width="92%" /></p> -->
@@ -35,38 +35,26 @@
   > <details>
   > <summary>System Prompt详情（系统提示词是永远置顶且不被压缩）</summary>
   >
-  > 1. <kbd>forever-genome（来源genome.md）</kbd> 对应L0基因页，负责给TA形象，注入在系统提示词，特点是模型侧没有写入和修改权限，可以放性格语气自我定位等（类似Codex那个回复风格、亲切热情程度调整的功能）
+  > 1. <kbd>forever-genome（来源genome.md）</kbd> 对应L0基因页，负责给TA形象，注入在系统提示词，特点是模型侧没有写入和修改权限，可以放性格语气自我定位等（类似Codex那个回复风格、亲切热情程度调整的功能）；工具层写护栏及丢失兜底提醒详情会在02基因页展开说
   > 2. <kbd>forever-contract-layer（来源USER.md）</kbd> 对应L1反射页，负责约束工作，注入在系统提示词，特点是模型会自行书写，你也可以手动添加（类似Codex的全局工作记忆Agents.md，其实DSH也有这个功能，至于我为什么要拆出一个独立的USER.md会在03反射页详情再讲）
   > 3. <kbd>forever-routes（来源triggers.json）</kbd> 对应L2白质页，只会注入「有哪些类别 + 代表词」的分类门牌，具体的不会注入档案路径，这个功能是和检索相关的（制作的时候参考了Claude Code的渐进式披露，分桶+预取的灵感，差异的地方会在L2白质页展开说）
   > 4. <kbd>forever-contract（来源contract.js）</kbd> 没有具体的对应页，是记忆应该「何时存、存在哪、红线」的说明
-  > 5. <kbd>forever-dream（特殊）</kbd> 这个和上面几条长期注入的不同，这是一段很简短的工具指令类提示，只有在「梦境」该整理维护记忆的时候会注入一次，没到做梦时间不会注入此条
+  > 5. <kbd>forever-dream（特殊）</kbd> 这个和上面几条长期注入的不同，这是一段很简短的工具指令类提示，到了「梦境」该整理维护记忆的时间后会注入，做梦完成后会自动清空，平时不会注入此条
   >
   > </details>
     > <details>
   > <summary>Runtime Context详情（DSH自己的快照+Forever提供的五块）</summary>
   >
   > 1. <kbd>forever-person</kbd> 会把「当下」记录的简述注入，最多只注入2条
-  > 2. <kbd>forever-gate</kbd> 临时的工具提示，主要影响按需调用功能的注入，比如做梦提示/草稿箱/技能工坊等，需要使用他们的时候会注入一次，10分钟后安静
-  > 3. <kbd>forever-self</kbd> 涉及拟人化功能，心跳tick是每5秒计算一次heartSnapshot，用来算出醒着多久、心率、累不累；而renderSelfState会把这些内容压成一句不带具体数值的短描述。它会在你发出信息的那一刻进行拼装然后按轮冻结快照，这一轮内它就算更新了也只是本地状态更新不会再投递给LLM。大小非常少仅仅一句话，你可以理解成给模型的舞台剧一句话剧本。详情会在01心跳页展开说。
+  > 2. <kbd>forever-gate</kbd> 临时的工具提示，主要影响按需调用功能的注入，比如做梦提示/草稿箱/技能工坊等，工具刚挂载时会在接下来的10分钟内提示她，10分钟后自动安静
+  > 3. <kbd>forever-self</kbd> 涉及拟人化功能，系统每5秒在本地刷一次她的实时状态（醒着多久、心率、累不累），再用 renderSelfState 压成一句不带具体数值的短描述。它会在你发出消息的那一刻按轮冻结成快照，这一轮内本地哪怕继续更新也不会反复塞给LLM（真正决定要不要主动找你的心跳调度是每5分钟一次）。大小极小仅仅一句话，你可以理解成给模型的舞台剧潜台词。详情会在01心跳页展开说。
   > 4. <kbd>forever-impulse</kbd> 此项正常聊天不注入不占用，涉及拟人化体验，实际作用是给TA主动开口找你的时候提高活人感的。
-  > 5. <kbd>forever-prefetch</kbd> 本轮的预取清单，你发出会话的时候会在本地根据你会话的内容进行 全库撞词 + BM25F + L3语义，检索出可能相关的2~3篇内容，提供最简短的摘要放在拼装最后，模型如果判断需要正文则要 forever_read 二次取，由 agent/inbox/inserted 事件触发，全程纯本地内存，只要几微秒；具体的预取详情和使用情况会显示在每轮的本回合记忆账本中（独处室不会注入此项，独处功能涉及01心跳，请在01心跳页查看）做这个的主要原因是因为索引没放进上下文，因为文档多了会容易发生截断；所以让索引回磁盘，每轮用原话撞一次几乎零成本。
+  > 5. <kbd>forever-prefetch</kbd> 本轮的预取清单，你发出会话的时候会在本地根据你会话的内容进行 全库撞词 + BM25F + L3语义，检索出可能相关的最多3篇档案（外加最多1条余温），提供最简短的摘要放在拼装最后，模型如果判断需要正文则要 forever_read 二次取，由 agent/inbox/inserted 事件触发。除异步向量服务、下一轮并入外，其他全程纯本地内存，只要几微秒；具体的预取详情和使用情况会显示在每轮的本回合记忆账本中（独处室不会注入此项，独处功能涉及01心跳，请在01心跳页查看）做这个的主要原因是因为索引没放进上下文，因为文档多了会容易发生截断；所以让索引回磁盘，每轮用原话撞一次几乎零成本。
   >
   > </details>
 
 - **命中稳准、拒绝对空编造**：用户消息进收件箱时在本地微秒级撞词预取并贴在上下文末尾（不破坏前缀 Prompt Cache）；模型主动查询则走 **BM25F 全文 + 查询侧同义词 + 可选向量 RRF 融合**；无结果时显式区分「真没找到 / 查询次数已用完未执行 / 本会话已回放」，避免模型因看不出区别而产生幻觉
-  > <details>
-  > <summary>暂无展开</summary>
-  >
-  > 暂无
-  >
-  > </details>
 - **并发长跑不丢档且过程透明**：严格贯彻单一写者原则与同路径排队原子写，避免心跳轮询读到半截 JSON；对话下方「本回合记忆栏」会实时显示本轮系统预取与模型实际查、读写等行为。
-  > <details>
-  > <summary>暂无展开</summary>
-  >
-  > 暂无
-  >
-  > </details>
 
 
 <br/>
@@ -97,8 +85,8 @@ flowchart LR
     end
 
     subgraph Prompt["上下文装配 · Prompt Cache 动静隔离"]
-        SEC["静态 Section 204~209 · 本地每5秒刷新，装配冻结快照"]
-        CTX["动态 Context 880~900 · 末尾按会话分槽"]
+        SEC["静态 Section 204~209 · 本地每5秒检测刷新"]
+        CTX["动态 Context 880~900 · 末尾按会话分槽（forever-self 按轮冻结快照）"]
     end
 
     L0 --> SEC
@@ -144,12 +132,12 @@ flowchart LR
 | System Prompt | 205 | `forever-contract-layer` | 你们已经定下的 L1 工作约定/边界，例如交付物默认放在哪个目录。 |
 | System Prompt | 206 | `forever-routes` | L2 白质提供的简短目录，包括档案分类和每类的代表词。参考Claude Code的渐进式披露，预取功能在上下文尾部拼装实现 |
 | System Prompt | 208 | `forever-contract` | 写记忆时的判断标准，例如什么事情值得长期保存、该写进哪一层？比如L3情境还是L4文档？ |
-| System Prompt | 209 | `forever-dream` | 到了整理记忆的时间才会注入一次，让她可以做一次梦。平时这一段为空。 |
+| System Prompt | 209 | `forever-dream` | 到了整理记忆的时间后会注入，提醒她做一次梦；做梦完成后清空，平时这一段为空。 |
 | Runtime Context | 880 | `forever-person` | 最近 4 小时内仍有效、未被完成的 L3「当下」，最多只会放两条短句。让她能接上刚才的事，能记得你要去吃饭、休息，跨会话也不会遗忘，占用量极低 |
 | Runtime Context | 885 | `forever-gate` | 有临时工具可用时（就是按需调用，比如梦境就是需要了才会写入，平常不占），告诉她现在可以做什么。 |
 | Runtime Context | 890 | `forever-self` | 这是心跳+双轴心情的舞台剧潜台词，很短。需要体现心情或精神变化时，会给她这一轮送一句简短的状态描述。 |
 | Runtime Context | 895 | `forever-impulse` | 主动开口找你时，FOREVER会给出这次想开口的缘由。不污染用户消息历史，普通聊天时这一段为空，仅主动找你的时候会触发一次。 |
-| Runtime Context | 900 | `forever-prefetch` | 参考Claude Code的渐进式披露的另一半构成，会根据你刚说的话找到的记忆线索自动递过来2~3项内容（仅是摘要，模型按需读取）。独处室会跳过这一段。 |
+| Runtime Context | 900 | `forever-prefetch` | 参考Claude Code的渐进式披露的另一半构成，会根据你刚说的话找到的记忆线索自动递过来最多3篇档案（外加最多1条余温，仅是摘要，模型按需读取）。独处室会跳过这一段。 |
 
 **“预算”在这里指能带多少字符。** 默认情况下，L1 约定可用 1200 字符；L2 目录可用 1800 字符，每类最多列 4 个代表词；L3「当下」可用 900 字符。如果一条约定这轮放不下，它仍保存在文件里。FOREVER 会记下有多少条没带上，方便你在免疫页查看。打开面板预览时，预览有自己的计算，不会覆盖这份记录。
 
@@ -200,7 +188,7 @@ FOREVER 每 5 秒检查是否需要更新本地准备好的内容，装配上下
 | 常驻 | `forever_consolidate` | 把值得长期保留的内容整理成 L4 档案；符合约定条件的，也可以转入 L1。 |
 | 常驻 | `forever_contract` | 查看、追加或整理你们的 L1 工作约定。 |
 | 常驻 | `forever_stats` | 查看各层记忆的数量、上下文预算和哪些情景记忆正在淡化。 |
-| 常驻 | `forever_beat` | 查看她的心情、精力和心跳状态，或记录一次回应。 |
+| 常驻 | `forever_beat` | 负责查看心情、精力和心跳状态并记录回应，同时也控制入睡、叫醒或试跑一次心跳检查的相关功能。 |
 | 按需 | `forever_dream` | 整理记忆时，找出可能重复、失效或过期的内容，提出整理建议。 |
 | 按需 | `forever_inbox` | 处理你点「存进记忆」留下的草稿，整理后交给你确认。 |
 | 按需 | `forever_skill` | 查看技能，或向技能工坊提交修改建议。 |

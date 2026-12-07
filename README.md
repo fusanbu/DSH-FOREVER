@@ -59,7 +59,7 @@
 </p>
 
 <p align="center">
-  <sub>五层记忆存储、动静上下文装配、后台预取与混合检索、梦境 7 大检测器与心跳/外链通道全景 · 详解见 <a href="./docs/modules/01-core-architecture.md">00 全局架构 →</a></sub>
+  <sub>五层记忆存储、动静上下文装配、后台预取与混合检索、梦境 7 大检测器 + 2 项 L1 契约提醒与心跳/外链通道全景 · 详解见 <a href="./docs/modules/01-core-architecture.md">00 全局架构 →</a></sub>
 </p>
 
 <br/>
@@ -104,7 +104,7 @@
 | **04** | 白质页 | L2 「分类门牌」聚合逻辑、泛词过滤、撞词规避与触发词索引重建 | [进入阅读 →](./docs/modules/05-white-matter.md) |
 | **05** | 海马体页 | 当下 `present` 与余温 `moment` 双区管理、三阶渐进模糊演化与原话追忆 | [进入阅读 →](./docs/modules/06-hippocampus.md) |
 | **06** | 皮层页 | L4 分桶文档规范、写前查重、`supersedes` 取代链、原地编辑/归档与工坊 | [进入阅读 →](./docs/modules/07-cortex.md) |
-| **07** | 梦境页 | 闭馆做梦调度、海的梦（7 大检测器巡检）与人的梦（草稿箱）终审闭环 | [进入阅读 →](./docs/modules/08-dream.md) |
+| **07** | 梦境页 | 闭馆做梦调度、海的梦（7 大检测器 + 2 项 L1 契约提醒巡检）与人的梦（草稿箱）终审闭环 | [进入阅读 →](./docs/modules/08-dream.md) |
 | **08** | 她的抽屉 / QQ 页 | 外部通道架构、NapCat / OneBot 11 无头部署、扫码登录与按需看图省钱 | [进入阅读 →](./docs/modules/09-drawer-channels.md) |
 | **09** | 免疫页 / 设置中心 | 免疫自检、检索账本、多模型路由、本地/远程向量部署、安装与隐私边界 | [进入阅读 →](./docs/modules/10-health-deploy.md) |
 
