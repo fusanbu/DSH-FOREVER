@@ -36,7 +36,7 @@
 而很多理念并没有完全借鉴，有很多不太适合在 DSH 上运行，下面展开说说我对几家思路的取舍：
 
 > <details>
-> <summary>有关 Claude Code：渐进式披露（Progressive Disclosure）与前缀缓存卫生</summary>
+> <summary>有关 Anthropic（Claude Code）：渐进式披露 + 与前缀缓存卫生</summary>
 >
 > 譬如 Claude Code 的渐进式披露（Progressive Disclosure）+ 前缀缓存卫生（Prefix Cache Hygiene）。Anthropic 选择的是纯 Pull 拉取模式，顶层只放了 `CLAUDE.md` 和 Skill 列表，模型需要的时候自己调用 Read 或者 Grep 去拉取。对于个人用户来说这是个好法子所以我借鉴了，L2 的白质就是做这个的，把索引分成几大类别和代表词注入，减少注入占用。而在使用中我感觉 Claude 这么做的原因是因为它的代码库和开发者是主力用户，天然会给出报错、函数名等等，所以纯 Pull 足够准。但是 DSH 其实很多像我这样不专业的工作者，很容易出现指代问题也就是触发盲区（Recall Trigger Problem），例如「之前那个什么东西」、「上次聊到的有特效的那个功能」，所以我添加了本地预取（Prefetch），你发出消息的时候零 TOKEN 消耗在本地全量过触发词，把 1~3 条最像的标题摘要贴进上下文，递到眼前让模型决定需不需要阅读。当然预取是放在上下文末尾的，能保住前缀缓存又不爆上下文。
 >
